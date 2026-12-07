@@ -57,10 +57,15 @@ vss serve        # ファイル変更を見ながらローカルプレビュー(
 - `make` と `git` が要る。`make setup*` は、固定した版の VSS をダウンロードし、SHA256 を検証してから展開する。
 - VSS が既に PATH にある場合(`~/.vss/bin/vss` など)は `vss build` を直接使ってよい。
 - Claude Code のプレビュー用に `.claude/launch.json` がある(名前 `pistachio-serve`、`vss serve`、ポート 8080)。
-- **VSS のバージョンは `Makefile` の `VSS_VERSION` で固定している**(今は `v0.21.0`。latest だと破壊的変更がそのまま本番に入るため)。
+- **VSS のバージョンは `Makefile` の `VSS_VERSION` で固定している**(今は `v2026.12.0`。latest だと破壊的変更がそのまま本番に入るため)。
+  - 0.22.0 のあとは日付の版(`v2026.10.0` など)になった。
   - 上げるときは `VSS_VERSION` と 3 つの `VSS_SHA256_*`(Linux / macOS / Windows)を一緒に更新する。
     ハッシュは `gh api repos/veltiosoft/vss/releases/tags/<版> -q '.assets[] | "\(.name) \(.digest)"'` で見られる。
   - リリースノートの CHANGE 項目を確認し、旧版と新版で `dist/` を比べるとよい。
+  - 2026.x のアーカイブには `vss` 本体のほかに `LICENSE` と `THIRD_PARTY_NOTICES.md` が入っている。
+    `make setup*` は本体だけを取り出す(ルートに `.md` を展開すると、ページとして公開されてしまうため)。
+  - v2026.10.1 から、`vss build` / `vss serve` が `dist/.gitignore`(中身は `*`)を作る。
+    Pages は隠しファイルも上げる(→ [10.](#pagesymlビルドとデプロイ))ので、`make build` が消している。
 - **ローカルの vss が CI と違う版だと挙動が変わることがある**(例: 手元が 0.11.0)。
   `vss --version` を確認し、違えば `make setup*` で入れ直してから検証する。
 - **`vss build` は `dist/` を掃除しない。** 過去のビルドの古いファイル(`dist/css/beach_style.css` など)が残っていることがあるが、無視してよい。
