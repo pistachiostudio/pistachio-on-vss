@@ -103,7 +103,7 @@ layouts/             HTML テンプレート。ページと同名の layout が�
   index.html           トップ用(犬のデータ dogs.js も読む。JSON-LD もここだけ)
   default.html         下のページ用(景色だけ。"← Top" とページ見出しを出す。copy.js を読む)
   404.html             404.md 用。default.html とほぼ同じで、<base href="/"> と noindex がある(→ 11.)
-  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS と、うしろの景色(scene.js)は共通。ヘッダー・フッターはない。noindex
+  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS、ヘッダー、うしろの景色(scene.js)は共通。フッターはない。noindex
 static/              そのまま dist/ にコピーされる静的ファイル
   css/style.css        すべての CSS。色は :root のトークンだけ
   js/scene.js          うしろの canvas に、夜の川べり(と犬)を文字で描く(約 60KB)
@@ -217,9 +217,9 @@ post_slug: "past"
   | `<body>` | | | `class="lost"`(釣り人が何も釣れない) |
   | canvas の `aria-label` | 川べりの黒い犬 | 夜の川べり | 夜の川べり |
 
-- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` と、うしろの景色(canvas と `scene.js`)を合わせていて、
-  ヘッダー・フッターはない。中身は `.site.chords` の左の列に置き、列は上から下まで、少し透ける幕(`--bg-veil`、60%)で塗った 1 つの四角にしている。
-  列に `data-scene-under` を付けているので、`scene.js` は列の中の文字の行でも景色を空けない(景色が幕ごしにうっすら見える)。`<head>` の共通部分を変えるときは、ここも直す。
+- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` と、うしろの景色(canvas と `scene.js`)と、ヘッダー(サイト名とタグライン。上に固定)を合わせていて、
+  フッターはない。中身は `.site.chords` の左の列に置き、列は上から下まで、少し透ける幕(`--bg-veil`、60%)で塗った 1 つの四角にしている。
+  列に `data-scene-under` を付けているので、`scene.js` は列の中の文字の行でも景色を空けない(景色が幕ごしにうっすら見える)。`<head>` やヘッダーの共通部分を変えるときは、ここも直す。
 - スクリプトや長い CSS はレイアウトに直書きせず `static/` に置く(テンプレートの `{{ }}` とぶつからないように)。
   JSON-LD のように直書きするときは、`}}` が続かないよう閉じかっこを行で分ける。
 - レイアウトの先頭(`<!DOCTYPE html>` の前)のコメントに、figlet の ASCII ロゴがある。README のロゴと同じもの。
