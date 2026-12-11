@@ -30,7 +30,8 @@ ______ _     _             _     _
     <!-- メンバー確認用のページ。どこからもリンクせず、sitemap.xml にも載せず、検索にも出さない -->
     <meta name="robots" content="noindex" />
     <title>{{title}} | {{site_title}}</title>
-    <meta name="description" content="{{description}}" />
+    <!-- description は書かず、ほかのページと同じ vss.toml の site_description(タグライン)を出す -->
+    <meta name="description" content="{{#description}}{{description}}{{/description}}{{^description}}{{site_description}}{{/description}}" />
     <meta name="theme-color" content="#202020" />
     <!-- FAVICON -->
     <link rel="icon" sizes="16x16" href="favicon.ico" />

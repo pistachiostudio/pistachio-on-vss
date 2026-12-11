@@ -27,6 +27,12 @@ description: コードと押さえ方のページ /chords(static/js/chords.js)�
 
 - 1 分前後で、**ループの切れ目に近いところ** で終わるように長さを決め、最後の 5 秒をフェードアウトさせる。
   全曲や 1 分を大きく超えるものは置かない。
+- **例外:** メンバーが「フルで」「C ブロックまで」のように、はっきり長くしたいと言ったときだけ、長く切るか全曲を置く。
+  - 1 分ルールから外れることを一度伝えてから進める。
+  - 置くと決めたら、AGENTS.md の 12 章の「例外は …」の行に曲名と長さを足す(今は Telepathy 2 が全曲)。
+  - 全曲なら切らずに `ffmpeg -i "元の曲.mp3" -map 0:a -c:a libmp3lame -b:a 128k static/audio/<id>.mp3` で 128kbps にそろえる。
+  - データの `sections` も、置いた長さのぶんを全部書く。
+- 曲の頭にビートの前のイントロがあって、いらないと言われたら `-ss <秒>` で頭も切る。切ったぶん `sections` の `start` をずらす。
 
   ```bash
   ffmpeg -i "元の曲.mp3" -t 59.2 -af "afade=t=out:st=54.2:d=5" -c:a libmp3lame -b:a 128k static/audio/<id>.mp3
@@ -99,6 +105,6 @@ Sudori の書き方をまねる。
 ### 6. PR にする
 
 - AGENTS.md の「1. 基本ルール」と「10. 公開の流れ」どおり。ブランチを切り、頼まれたらコミット → PR、OK が出たらマージ。
-- コミットに入れるのは `static/js/chords.js` と `static/audio/<id>.mp3` だけ(WAV や元の全曲は入れない)。
+- コミットに入れるのは `static/js/chords.js` と `static/audio/<id>.mp3` だけ(WAV は入れない。元の全曲は、例外で全曲を置くと決めたときだけ)。全曲などの例外を足したときは AGENTS.md もいっしょに入れる。
 - /chords はどこからもリンクせず noindex。曲を足してもリンクや sitemap.xml は触らない。
-- マージ後、本番で `https://pistachiostudio.net/chords?song=<id>` が鳴り、音源が 1 分で終わることを確かめる。
+- マージ後、本番で `https://pistachiostudio.net/chords?song=<id>` が鳴り、音源が決めた長さ(ふつうは 1 分)で終わることを確かめる。
