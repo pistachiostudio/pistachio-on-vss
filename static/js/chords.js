@@ -72,29 +72,29 @@ const SONGS = [
         // この曲だけ、メンバーが決めて全曲を置いている
         sections: [
             // A ブロック: イントロ 8 小節、サビ 8、間奏 4、kyon verse 16
-            { start: 0.30, times: 9, loop: [['A#M7', 4], ['Dm7', 4], ['A#M7', 4], ['FM7', 4]] },
+            { start: 0.30, times: 9, loop: [['B♭M7', 4], ['Dm7', 4], ['B♭M7', 4], ['FM7', 4]] },
             // B ブロック: 間奏 4、kyon verse「Hey Girl」4
-            { start: 81.81, times: 1, loop: [['FM7', 8], ['A#M7', 8], ['FM7', 8], ['D', 8]] },
+            { start: 81.81, times: 1, loop: [['FM7', 8], ['B♭M7', 8], ['FM7', 8], ['D', 8]] },
             // A ブロック: サビ 8、間奏 4、basho verse 8、takaya verse 16
-            { start: 99.93, times: 9, loop: [['A#M7', 4], ['Dm7', 4], ['A#M7', 4], ['FM7', 4]] },
+            { start: 99.93, times: 9, loop: [['B♭M7', 4], ['Dm7', 4], ['B♭M7', 4], ['FM7', 4]] },
             // B ブロック: basho verse 8
-            { start: 181.45, times: 1, loop: [['FM7', 8], ['A#M7', 8], ['FM7', 8], ['D', 8]] },
+            { start: 181.45, times: 1, loop: [['FM7', 8], ['B♭M7', 8], ['FM7', 8], ['D', 8]] },
             // C ブロック: 「忘れかけてた」を 2 回。譜では 1 回目の最後は FM7 だが、音では 2 回とも D に聞こえるので D にした(メンバー確認済み)
-            { start: 199.56, times: 2, loop: [['A#M7', 8], ['Am7', 8], ['Gm7', 8], ['D', 8]] },
+            { start: 199.56, times: 2, loop: [['B♭M7', 8], ['Am7', 8], ['Gm7', 8], ['D', 8]] },
             // A ブロック: サビ 8、アウトロ 8
-            { start: 235.79, times: 4, loop: [['A#M7', 4], ['Dm7', 4], ['A#M7', 4], ['FM7', 4]] },
+            { start: 235.79, times: 4, loop: [['B♭M7', 4], ['Dm7', 4], ['B♭M7', 4], ['FM7', 4]] },
         ],
         key: 'F',
-        degrees: { 'A#M7': 'IVM7', 'Dm7': 'VIm7', 'FM7': 'IM7', 'Am7': 'IIIm7', 'Gm7': 'IIm7', 'D': 'VI' },
+        degrees: { 'B♭M7': 'IVM7', 'Dm7': 'VIm7', 'FM7': 'IM7', 'Am7': 'IIIm7', 'Gm7': 'IIm7', 'D': 'VI' },
         teaser: 'IV から始まる A、IV → III → II と下りる C、着地しない D',
         about: `
 <p class="prog">キー F<span> · </span>106 BPM<span> · </span>A: IVM7 | VIm7 | IVM7 | IM7</p>
 <p>A・B・C の 3 つのブロックでできています。A は 1 小節ずつ、B と C は 2 小節ずつコードが変わります。</p>
-<p>A ブロックは、I ではなく IV の A#M7 から始まります。<span class="term" data-term="サブドミナント">サブドミナント</span> の A#M7 と VIm7 の Dm7 を行き来して、4 小節目でようやく I の FM7 に着きます。曲のほとんどは、この 4 小節のくり返しです。</p>
-<p>B ブロックは FM7 → A#M7 → FM7 と I と IV を往復して、最後に D に行きます。キー F の VI はふつう Dm7 ですが、ここでは 3 度の F# が入った D(メジャー)です。D は Gm7 へ向かう <span class="term" data-term="セカンダリードミナント">セカンダリードミナント</span> の形ですが、Gm7 には行かず、次の A ブロックの A#M7 に入ります。</p>
-<p>C ブロックは A#M7 → Am7 → Gm7 と、ルートが 1 音ずつ下がっていきます。そして最後は B と同じ D で終わり、また A#M7 に戻ります。</p>`,
+<p>A ブロックは、I ではなく IV の B♭M7 から始まります。<span class="term" data-term="サブドミナント">サブドミナント</span> の B♭M7 と VIm7 の Dm7 を行き来して、4 小節目でようやく I の FM7 に着きます。曲のほとんどは、この 4 小節のくり返しです。</p>
+<p>B ブロックは FM7 → B♭M7 → FM7 と I と IV を往復して、最後に D に行きます。キー F の VI はふつう Dm7 ですが、ここでは 3 度の F# が入った D(メジャー)です。D は Gm7 へ向かう <span class="term" data-term="セカンダリードミナント">セカンダリードミナント</span> の形ですが、Gm7 には行かず、次の A ブロックの B♭M7 に入ります。</p>
+<p>C ブロックは B♭M7 → Am7 → Gm7 と、ルートが 1 音ずつ下がっていきます。そして最後は B と同じ D で終わり、また B♭M7 に戻ります。</p>`,
         shapes: {
-            'A#M7': '6 x 7 7 6 x',     // 6 弦ルート
+            'B♭M7': '6 x 7 7 6 x',     // 6 弦ルート
             'Dm7': 'x 5 7 5 6 5',
             'FM7': 'x 8 10 9 10 8',    // 5 弦ルート
             'Am7': '5 x 5 5 5 x',
@@ -127,13 +127,17 @@ const baseTitle = document.title;   // レイアウトが出す「Chords | Pista
 
 // ---- キーのダイアトニックコード ----
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+// フラットのキー(F・B♭・E♭ …)では、黒鍵をフラットで書く(キー F の IV は A# ではなく B♭)
+const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const isFlatKey = (key) => key === 'F' || /^[A-G][b♭]/.test(key);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const DIA = [[0, 'M7'], [2, 'm7'], [4, 'm7'], [5, 'M7'], [7, '7'], [9, 'm7'], [11, 'm7(♭5)']];
 const romanIndex = (deg) => (deg ? ROMAN.indexOf(deg.match(/^(VII|VI|V|IV|III|II|I)/)?.[1]) : -1);
 function drawDiatonic(curName, nextName) {
     const el = $('dia');
     if (!song.key) { el.innerHTML = ''; $('diaNote').textContent = ''; return; }
-    const kp = NAMES.indexOf(song.key);
+    const kp = rootPc(song.key);
+    const names = isFlatKey(song.key) ? FLAT_NAMES : NAMES;
     const curDeg = song.degrees?.[curName], nextDeg = song.degrees?.[nextName];
     const ci = romanIndex(curDeg), ni = romanIndex(nextDeg);
     // ダイアトニックの形と違う(VI7 など)ときは、その段に実際の度数を出して * を付ける
@@ -147,7 +151,7 @@ function drawDiatonic(curName, nextName) {
         const out = deg && isOut(deg, i);
         const cls = [i === ci ? 'on' : '', i === ni && i !== ci ? 'nx' : '', out ? 'out' : ''].join(' ');
         const roman = deg ?? diaDeg(i);
-        const chord = name ? name.replace(/\(.*/, '') : NAMES[(kp + semi) % 12] + q;
+        const chord = name ? name.replace(/\(.*/, '') : names[(kp + semi) % 12] + q;
         return `<div class="${cls}"><span class="r">${wrapName(roman)}</span><span class="c">${wrapName(chord)}</span></div>`;
     }).join('');
     $('diaNote').textContent = ci >= 0 && isOut(curDeg, ci)
