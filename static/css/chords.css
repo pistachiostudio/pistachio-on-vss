@@ -1,9 +1,9 @@
 /* chords.html(コードと押さえ方のページ)だけで使う。色は style.css の :root のトークンだけ */
 body { margin: 0; color: var(--fur); font-family: "M PLUS 1 Code", monospace; font-size: 15px; line-height: 1.6; }
 /* ほかのページと同じく、うしろに川べりの景色(js/scene.js)。中身は左の列に置き、.site の幅と文字の大きさだけ広げる。
-   列は上から下まで地の色で塗った 1 つの四角にして、景色は列の外(右と、スマホでは中身のあと)にだけ見せる */
+   列は上から下まで 1 つの四角にして、少し透かした幕(--bg-veil)で塗る。景色は列の奥にうっすら見える */
 .site.chords {
-    width: min(772px, 100%); min-height: 100vh; padding: 32px 24px 80px 52px; background: var(--bg);
+    width: min(772px, 100%); min-height: 100vh; padding: 32px 24px 80px 52px; background: var(--bg-veil);
     font-size: 15px; line-height: 1.6; letter-spacing: normal;
 }
 button { font: inherit; color: var(--white); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
@@ -99,7 +99,7 @@ button:hover { color: var(--lamp); }
 /* スマホ幅: コード名は ( の前で折り返す。文字を少し小さく */
 @media (max-width: 600px) {
     /* スマホは中身のあとに 1 画面ぶんの景色だけの余白(style.css の .site::after)があるので、そこは塗らない */
-    .site.chords { width: 100%; min-height: 0; padding: 20px 16px 0; background: linear-gradient(var(--bg), var(--bg)) top / 100% calc(100% - 100svh) no-repeat; }
+    .site.chords { width: 100%; min-height: 0; padding: 20px 16px 0; background: linear-gradient(var(--bg-veil), var(--bg-veil)) top / 100% calc(100% - 100svh) no-repeat; }
     .chart { margin-bottom: 60px; }
     .now .name { font-size: 40px; }
     .beats { gap: 4px; }
