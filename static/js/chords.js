@@ -5,7 +5,7 @@
 // shapes: 6 弦 → 1 弦の順のフレット。x はミュート
 const SONGS = [
     {
-        id: 'sudori', title: 'Sudori', src: 'audio/sudori.mp3',
+        id: 'sudori', title: 'sudori', src: 'audio/sudori.mp3',
         bpm: 74.99,     // 1 周 6.4 秒 = 2 小節(8 拍)
         sections: [
             { start: 1.62, times: 34, loop: [['AM7(9)', 1], ['F#m7(9)', 1], ['A/B', 1], ['B7', 1], ['EM7(9)', 2], ['C#7(♭13)', 1], ['C#7', 1]] },
@@ -38,21 +38,88 @@ const SONGS = [
             'C#7': '9 x 9 10 9 x',     // C#7(♭13) の 2 弦 10fr を 9fr に下げる
         },
     },
+    {
+        id: 'yes', title: 'yes?', src: 'audio/yes.mp3',
+        bpm: 81.70,     // 1 周 11.75 秒 = 4 小節(16 拍)。コードは 1 拍半おきに入る
+        sections: [
+            // 前半 2 小節は F# をもう一度弾いて C# で終わり、後半 2 小節は G#7(♭13) をのばす。
+            // 3:08 からあとの終わりの部分は書いていない(1 分に切った音源には入っていない)
+            { start: 0, times: 16, loop: [
+                ['F#M7', 1.5], ['C#', 1.5], ['F#', 2.5], ['F#', 1.5], ['C#', 1],
+                ['F#M7', 1.5], ['C#', 1.5], ['F#', 2], ['G#7(♭13)', 3],
+            ] },
+        ],
+        key: 'F#',
+        degrees: { 'F#M7': 'IM7', 'C#': 'V', 'F#': 'I', 'G#7(♭13)': 'II7' },
+        teaser: 'I と V の往復、1 拍半おきのリズム、II7 から I へ戻る',
+        about: `
+<p class="prog">キー F#<span> · </span>82 BPM<span> · </span>IM7 | V | I | I | V | IM7 | V | I | II7(♭13)</p>
+<p>4 小節でひと回りする進行です。前半の 2 小節と後半の 2 小節は、終わり方だけが違います。</p>
+<p>コードは、高いほうの 3 本の弦だけで押さえる <span class="term" data-term="トライアド">トライアド</span> が中心で、I の F# と V の C# を行ったり来たりしています。最初の F#M7 も 3 音だけで、5 度を抜いて 7 度の F を入れた形です。</p>
+<p>コードは 1 拍目、2 拍目の裏、4 拍目と、1 拍半おきに入ります。拍の頭からずれたところで切り替わる <span class="term" data-term="シンコペーション">シンコペーション</span> です。</p>
+<p>後半の最後だけ、G#7(♭13) を 3 拍のばします。キー F# の II はふつう G#m7 ですが、ここでは 3 度が半音上がった G#7 です。この 3 度の C(B#)は F# メジャーの音階にない音で、曲の中でもよく鳴っています。F# を中心にこの音を使う音階は <span class="term" data-term="リディアン">リディアン</span> と呼ばれます。</p>
+<p>G#7 は、V の C# へ向かう <span class="term" data-term="セカンダリードミナント">セカンダリードミナント</span> の形ですが、C# には行かず、次の周の頭の F#M7 に戻ります。<span class="term" data-term="♭13">♭13</span> の E も、音階の外の音です。</p>`,
+        shapes: {
+            'F#M7': 'x x x 11 11 13',
+            'C#': 'x x x 10 9 9',
+            'F#': 'x x x 6 7 6',
+            'G#7(♭13)': '4 x 4 5 5 x',
+        },
+    },
+    {
+        id: 'telepathy2', title: 'Telepathy 2', src: 'audio/telepathy2.mp3',
+        bpm: 105.99,    // 1 小節 2.26 秒。A ブロックは 1 小節に 1 コード、B と C は 2 小節に 1 コード
+        // この曲だけ、メンバーが決めて全曲を置いている
+        sections: [
+            // A ブロック: イントロ 8 小節、サビ 8、間奏 4、kyon verse 16
+            { start: 0.30, times: 9, loop: [['A#M7', 4], ['Dm7', 4], ['A#M7', 4], ['FM7', 4]] },
+            // B ブロック: 間奏 4、kyon verse「Hey Girl」4
+            { start: 81.81, times: 1, loop: [['FM7', 8], ['A#M7', 8], ['FM7', 8], ['D', 8]] },
+            // A ブロック: サビ 8、間奏 4、basho verse 8、takaya verse 16
+            { start: 99.93, times: 9, loop: [['A#M7', 4], ['Dm7', 4], ['A#M7', 4], ['FM7', 4]] },
+            // B ブロック: basho verse 8
+            { start: 181.45, times: 1, loop: [['FM7', 8], ['A#M7', 8], ['FM7', 8], ['D', 8]] },
+            // C ブロック: 「忘れかけてた」を 2 回。譜では 1 回目の最後は FM7 だが、音では 2 回とも D に聞こえるので D にした(メンバー確認済み)
+            { start: 199.56, times: 2, loop: [['A#M7', 8], ['Am7', 8], ['Gm7', 8], ['D', 8]] },
+            // A ブロック: サビ 8、アウトロ 8
+            { start: 235.79, times: 4, loop: [['A#M7', 4], ['Dm7', 4], ['A#M7', 4], ['FM7', 4]] },
+        ],
+        key: 'F',
+        degrees: { 'A#M7': 'IVM7', 'Dm7': 'VIm7', 'FM7': 'IM7', 'Am7': 'IIIm7', 'Gm7': 'IIm7', 'D': 'VI' },
+        teaser: 'IV から始まる A、IV → III → II と下りる C、着地しない D',
+        about: `
+<p class="prog">キー F<span> · </span>106 BPM<span> · </span>A: IVM7 | VIm7 | IVM7 | IM7</p>
+<p>A・B・C の 3 つのブロックでできています。A は 1 小節ずつ、B と C は 2 小節ずつコードが変わります。</p>
+<p>A ブロックは、I ではなく IV の A#M7 から始まります。<span class="term" data-term="サブドミナント">サブドミナント</span> の A#M7 と VIm7 の Dm7 を行き来して、4 小節目でようやく I の FM7 に着きます。曲のほとんどは、この 4 小節のくり返しです。</p>
+<p>B ブロックは FM7 → A#M7 → FM7 と I と IV を往復して、最後に D に行きます。キー F の VI はふつう Dm7 ですが、ここでは 3 度の F# が入った D(メジャー)です。D は Gm7 へ向かう <span class="term" data-term="セカンダリードミナント">セカンダリードミナント</span> の形ですが、Gm7 には行かず、次の A ブロックの A#M7 に入ります。</p>
+<p>C ブロックは A#M7 → Am7 → Gm7 と、ルートが 1 音ずつ下がっていきます。そして最後は B と同じ D で終わり、また A#M7 に戻ります。</p>`,
+        shapes: {
+            'A#M7': '6 x 7 7 6 x',     // 6 弦ルート
+            'Dm7': 'x 5 7 5 6 5',
+            'FM7': 'x 8 10 9 10 8',    // 5 弦ルート
+            'Am7': '5 x 5 5 5 x',
+            'Gm7': '3 x 3 3 3 x',
+            'D': 'x 5 7 7 7 5',
+        },
+    },
 ];
 
 const $ = (id) => document.getElementById(id);
 
 // 解説の中の用語。マウスを乗せる(スマホでは押す)と意味が出る
 const GLOSSARY = {
-    'II V I': 'キーの 2 番目・5 番目・1 番目の音から作ったコードを順に弾く進行。不安定な V から、安定した I に落ち着く流れになる。この曲(キー E)では F#m7 → B7 → EM7。',
+    'II V I': 'キーの 2 番目・5 番目・1 番目の音から作ったコードを順に弾く進行。不安定な V から、安定した I に落ち着く流れになる。sudori(キー E)では F#m7 → B7 → EM7。',
     'サブドミナント': 'コードの役割のひとつ。落ち着いたトニック(I)から少し動き出す感じを出すコードで、キーの IV と IIm がこれにあたる。',
     'ドミナント': 'キーの V のコード。不安定で、トニック(I)に戻りたがる響きを持つ。',
-    'セカンダリードミナント': 'I 以外のコードに向けて、一時的に置くドミナント。ここでは C#7 が、F#m7(IIm)へ向かうドミナントになっている。',
+    'セカンダリードミナント': 'I 以外のコードに向けて、一時的に置くドミナント。sudori では C#7 が F#m7(IIm)へ、yes? では G#7 が C#(V)へ、Telepathy 2 では D が Gm7(IIm)へ向かう形になっている。',
     'I VI II V': 'I → VI → II → V と回る進行。最後の V から最初の I へ自然に戻れるので、何度でもくり返せる。ジャズでは「循環コード」とも呼ばれる。',
     '分数コード': '「A/B」のように、コード(A)の下に別のベースの音(B)を鳴らす書き方。',
     'sus4': '3 度の代わりに 4 度を鳴らすコード。明るいとも暗いとも決まらない、宙に浮いたような響きになる。',
     '♭13': '13 度(6 度と同じ音)を半音下げた音。ドミナントのコードに足して、緊張感を強める。',
-    'テンション': 'コードの基本の音(ルート・3 度・5 度・7 度)の上に足す、9 度・11 度・13 度の音。響きに色や広がりが出る。',
+    'リディアン': 'メジャースケールの 4 番目の音を半音上げた音階。明るさの中に、少し浮いたような響きがある。',
+    'トライアド': 'ルート・3 度・5 度の 3 つの音でできた和音。7 度やテンションを足さないぶん、すっきり響く。',
+    'シンコペーション': '拍の頭からずらしたところで音を鳴らすリズム。前のめりに聞こえる。',
+    'テンション':'コードの基本の音(ルート・3 度・5 度・7 度)の上に足す、9 度・11 度・13 度の音。響きに色や広がりが出る。',
 };
 const audio = $('audio');
 let song, beatSec, events = [], cycles = [];
@@ -71,7 +138,9 @@ function drawDiatonic(curName, nextName) {
     const ci = romanIndex(curDeg), ni = romanIndex(nextDeg);
     // ダイアトニックの形と違う(VI7 など)ときは、その段に実際の度数を出して * を付ける
     const diaDeg = (i) => ROMAN[i] + DIA[i][1];
-    const isOut = (deg, i) => deg && !deg.startsWith(diaDeg(i)) && !(i === 4 && deg.startsWith('V7'));
+    // 7 度のない三和音(I や IV、IIm)も、ダイアトニックのうちに数える
+    const triadDeg = (i) => ROMAN[i] + (DIA[i][1].startsWith('m') ? 'm' : '');
+    const isOut = (deg, i) => deg && deg !== triadDeg(i) && !deg.startsWith(diaDeg(i)) && !(i === 4 && deg.startsWith('V7'));
     el.innerHTML = DIA.map(([semi, q], i) => {
         // いまのコードと次のコードの段は、実際のコード(A/B や C#7 など)を出す
         const [deg, name] = i === ci ? [curDeg, curName] : i === ni ? [nextDeg, nextName] : [null, null];
@@ -125,13 +194,15 @@ function drawBoard(curName, nextName) {
     const deg = (i, f) => degree(curName, (OPEN[i] + f - rp + 120) % 12);
     const el = $('board');
     const cols = [];
-    for (let n = FRETS; n >= 1; n--) cols.push(`${fretW(n)}px`);
-    cols.push('26px');   // 開放とミュートの印(ナットの右)
+    cols.push('26px');   // 開放とミュートの印(ナットの左)
+    for (let n = 1; n <= FRETS; n++) cols.push(`${fretW(n)}px`);
     el.style.gridTemplateColumns = cols.join(' ');
     const html = [];
-    for (let i = 0; i < 6; i++) {             // 上から 6 弦 → 1 弦
+    for (let i = 5; i >= 0; i--) {            // TAB 譜と同じく、上から 1 弦 → 6 弦。左がヘッド
         const sw = `${i < 3 ? 2 : 1}px`;      // 低い 3 本は太く
-        for (let n = FRETS; n >= 1; n--) {
+        const o = cur ? (cur[i] < 0 ? '×' : cur[i] === 0 ? 'o' : '') : '';
+        html.push(`<span class="open">${o ? `<b>${o}</b>` : ''}</span>`);
+        for (let n = 1; n <= FRETS; n++) {
             let mark = '';
             const bar = bars[n];
             if (cur && cur[i] === n) { const d = deg(i, n); mark = `<b class="dot${d === 'R' ? ' root' : ''}">${d}</b>`; }
@@ -139,20 +210,18 @@ function drawBoard(curName, nextName) {
             else if (nxt && nxt[i] === n) mark = '<b class="ghost">○</b>';
             html.push(`<span class="s${n === 1 ? ' nut' : ''}" style="--sw:${sw}">${mark}</span>`);
         }
-        const o = cur ? (cur[i] < 0 ? '×' : cur[i] === 0 ? 'o' : '') : '';
-        html.push(`<span class="open">${o ? `<b>${o}</b>` : ''}</span>`);
     }
     // 下にフレット番号。ポジションマークのあるフレットは明るく
-    for (let n = FRETS; n >= 1; n--) html.push(`<span class="n${[3, 5, 7, 9, 12, 15].includes(n) ? ' mk' : ''}">${n}</span>`);
     html.push('<span class="n"></span>');
+    for (let n = 1; n <= FRETS; n++) html.push(`<span class="n${[3, 5, 7, 9, 12, 15].includes(n) ? ' mk' : ''}">${n}</span>`);
     el.innerHTML = html.join('');
     // 狭い画面では、押さえているあたりが見えるように横にずらす
     const wrap = $('boardwrap');
     if (cur && wrap.scrollWidth > wrap.clientWidth) {
         const pressed = cur.filter((f) => f > 0);
         const mid = (Math.min(...pressed) + Math.max(...pressed)) / 2;
-        let x = 0;
-        for (let n = FRETS; n > mid; n--) x += fretW(n);
+        let x = 26;   // 開放の列
+        for (let n = 1; n < mid; n++) x += fretW(n);
         wrap.scrollTo({ left: x - wrap.clientWidth / 2, behavior: 'smooth' });
     }
 }
