@@ -275,6 +275,8 @@
         const tw = document.createTreeWalker(document.querySelector(".site"), NodeFilter.SHOW_TEXT);
         for (let n = tw.nextNode(); n; n = tw.nextNode()) {
             if (!n.nodeValue.trim()) continue;
+            // data-scene-under の中の文字は空けない(/chords。列を薄い幕で塗り、景色を文字のうしろにうっすら通す)
+            if (n.parentElement.closest("[data-scene-under]")) continue;
             rg.selectNodeContents(n);
             for (const b of rg.getClientRects()) {
                 if (b.bottom < 0 || b.top > S.H) continue;

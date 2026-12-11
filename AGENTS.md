@@ -103,7 +103,7 @@ layouts/             HTML テンプレート。ページと同名の layout が�
   index.html           トップ用(犬のデータ dogs.js も読む。JSON-LD もここだけ)
   default.html         下のページ用(景色だけ。"← Top" とページ見出しを出す。copy.js を読む)
   404.html             404.md 用。default.html とほぼ同じで、<base href="/"> と noindex がある(→ 11.)
-  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS だけ共通で、ヘッダー・フッター・景色(canvas)はない。noindex
+  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS と、うしろの景色(scene.js)は共通。ヘッダー・フッターはない。noindex
 static/              そのまま dist/ にコピーされる静的ファイル
   css/style.css        すべての CSS。色は :root のトークンだけ
   js/scene.js          うしろの canvas に、夜の川べり(と犬)を文字で描く(約 60KB)
@@ -217,8 +217,9 @@ post_slug: "past"
   | `<body>` | | | `class="lost"`(釣り人が何も釣れない) |
   | canvas の `aria-label` | 川べりの黒い犬 | 夜の川べり | 夜の川べり |
 
-- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` だけ合わせていて、
-  ヘッダー・フッター・景色はない。`<head>` の共通部分を変えるときは、ここも直す。
+- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` と、うしろの景色(canvas と `scene.js`)を合わせていて、
+  ヘッダー・フッターはない。中身は `.site.chords` の左の列に置き、列は上から下まで、少し透ける幕(`--bg-veil`、60%)で塗った 1 つの四角にしている。
+  列に `data-scene-under` を付けているので、`scene.js` は列の中の文字の行でも景色を空けない(景色が幕ごしにうっすら見える)。`<head>` の共通部分を変えるときは、ここも直す。
 - スクリプトや長い CSS はレイアウトに直書きせず `static/` に置く(テンプレートの `{{ }}` とぶつからないように)。
   JSON-LD のように直書きするときは、`}}` が続かないよう閉じかっこを行で分ける。
 - レイアウトの先頭(`<!DOCTYPE html>` の前)のコメントに、figlet の ASCII ロゴがある。README のロゴと同じもの。
@@ -268,6 +269,7 @@ post_slug: "past"
 ### 配置と動き
 
 - 文字のある行は、canvas 側でその下の絵を空ける(`.site` の中の文字の位置を測ってマスクを作る。スクロールや MEMBERS の開閉でも作り直す)。
+  `data-scene-under` を付けた要素の中の文字だけは空けない(/chords で使っている)。
   - 電車と屋形船は、どれか 1 行でも文字に重なる列を、上から下まで丸ごと描かない(行ごとに消すと形が欠けて見えるため)。文字の列の裏をまっすぐくぐるように見える。
 - 広い画面(820px 以上)は犬を右寄り、スマホ幅は真ん中。
 - スマホ幅では中身のあとに 1 画面ぶんの余白があり、下までスクロールすると絵だけになる。ヘッダー(サイト名とタグライン)は上に固定。
@@ -298,7 +300,7 @@ post_slug: "past"
 **色は `static/css/style.css` の `:root` のトークンだけで管理する。** canvas もここから色を読む。
 ほかの場所に色を直接書かないこと。新しい色が要るときは `:root` にトークンを足す。
 
-`--bg` / `--fur-dim` / `--fur` / `--white` / `--tongue` / `--scene-dim` / `--scene` / `--water` / `--lamp` / `--lamp-wash` / `--lantern` / `--float`
+`--bg` / `--fur-dim` / `--fur` / `--white` / `--tongue` / `--scene-dim` / `--scene` / `--water` / `--lamp` / `--lamp-wash` / `--bg-veil` / `--lantern` / `--float`
 
 例外: `static/manifest.json` の `theme_color` / `background_color` と、レイアウトの
 `<meta name="theme-color">` は `--bg` と同じ値(#202020)を直書きしている。`--bg` を変えたら合わせる。

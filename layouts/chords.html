@@ -42,13 +42,16 @@ ______ _     _             _     _
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400&display=swap" rel="stylesheet" />
-    <!-- CSS (色は style.css の :root だけ) -->
+    <!-- CSS (色は style.css の :root だけ。canvas もそこから読む) -->
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/chords.css" />
 </head>
 
 <body>
-    <main>
+    <!-- うしろの絵(川べり。犬はいない)。js/scene.js が描く。文字は .site の中だけ、絵を空けて重ねる -->
+    <canvas id="dog" role="img" aria-label="夜の川べり"></canvas>
+
+    <main class="site chords" data-scene-under>
         <nav class="songs" id="songs"></nav>
         <details class="about" id="aboutBox"><summary><span class="ttl">この進行について</span><span class="teaser" id="teaser"></span></summary><div id="about"></div></details>
 
@@ -75,6 +78,7 @@ ______ _     _             _     _
     <audio id="audio" preload="auto"></audio>
     <div id="tip" role="tooltip"></div>
     <script src="js/chords.js"></script>
+    <script src="js/scene.js"></script>
 </body>
 
 </html>
