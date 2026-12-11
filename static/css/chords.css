@@ -1,6 +1,10 @@
 /* chords.html(コードと押さえ方のページ)だけで使う。色は style.css の :root のトークンだけ */
 body { margin: 0; color: var(--fur); font-family: "M PLUS 1 Code", monospace; font-size: 15px; line-height: 1.6; }
-main { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; }
+/* ほかのページと同じく、うしろに川べりの景色(js/scene.js)。中身は左の列に置き、.site の幅と文字の大きさだけ広げる */
+.site.chords { width: min(772px, 100%); padding: 32px 24px 80px 52px; font-size: 15px; line-height: 1.6; letter-spacing: normal; }
+/* 指板や帯のように線で描くところと、中身が入れかわるところは、景色が透けないよう地の色で塗る。
+   文字だけのところ(曲名、この進行について)は、scene.js が文字の行だけ絵を空ける */
+.heads, .dia, .dia-note, .boardwrap, .beats, .player, .chart { background: var(--bg); }
 button { font: inherit; color: var(--white); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
 button:hover { color: var(--lamp); }
 
@@ -93,7 +97,7 @@ button:hover { color: var(--lamp); }
 .row .c { min-width: 0; overflow: hidden; }
 /* スマホ幅: コード名は ( の前で折り返す。文字を少し小さく */
 @media (max-width: 600px) {
-    main { padding: 20px 16px 60px; }
+    .site.chords { width: 100%; padding: 20px 16px 0; }
     .now .name { font-size: 40px; }
     .beats { gap: 4px; }
     .beats div { white-space: normal; font-size: 11px; line-height: 1.3; }

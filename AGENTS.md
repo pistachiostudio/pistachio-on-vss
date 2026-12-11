@@ -103,7 +103,7 @@ layouts/             HTML テンプレート。ページと同名の layout が�
   index.html           トップ用(犬のデータ dogs.js も読む。JSON-LD もここだけ)
   default.html         下のページ用(景色だけ。"← Top" とページ見出しを出す。copy.js を読む)
   404.html             404.md 用。default.html とほぼ同じで、<base href="/"> と noindex がある(→ 11.)
-  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS だけ共通で、ヘッダー・フッター・景色(canvas)はない。noindex
+  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS と、うしろの景色(scene.js)は共通。ヘッダー・フッターはない。noindex
 static/              そのまま dist/ にコピーされる静的ファイル
   css/style.css        すべての CSS。色は :root のトークンだけ
   js/scene.js          うしろの canvas に、夜の川べり(と犬)を文字で描く(約 60KB)
@@ -217,8 +217,8 @@ post_slug: "past"
   | `<body>` | | | `class="lost"`(釣り人が何も釣れない) |
   | canvas の `aria-label` | 川べりの黒い犬 | 夜の川べり | 夜の川べり |
 
-- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` だけ合わせていて、
-  ヘッダー・フッター・景色はない。`<head>` の共通部分を変えるときは、ここも直す。
+- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` と、うしろの景色(canvas と `scene.js`)を合わせていて、
+  ヘッダー・フッターはない。中身は `.site.chords` の左の列に置き、指板や帯などは地の色で塗って景色が透けないようにしている。`<head>` の共通部分を変えるときは、ここも直す。
 - スクリプトや長い CSS はレイアウトに直書きせず `static/` に置く(テンプレートの `{{ }}` とぶつからないように)。
   JSON-LD のように直書きするときは、`}}` が続かないよう閉じかっこを行で分ける。
 - レイアウトの先頭(`<!DOCTYPE html>` の前)のコメントに、figlet の ASCII ロゴがある。README のロゴと同じもの。
