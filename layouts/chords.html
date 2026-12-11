@@ -1,0 +1,80 @@
+<!--
+______ _     _             _     _
+| ___ (_)   | |           | |   (_)
+| |_/ /_ ___| |_ __ _  ___| |__  _  ___
+|  __/| / __| __/ _` |/ __| '_ \| |/ _ \
+| |   | \__ | || (_| | (__| | | | | (_) |
+\_|   |_|___/\__\__,_|\___|_| |_|_|\___/
+     _____ _             _ _
+    /  ___| |           | (_)
+    \ `--.| |_ _   _  __| |_  ___
+     `--. | __| | | |/ _` | |/ _ \
+    /\__/ | |_| |_| | (_| | | (_) |
+    \____/ \__|\__,_|\__,_|_|\___/
+-->
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5W20EVMG6T"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-5W20EVMG6T');
+    </script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- メンバー確認用のページ。どこからもリンクせず、sitemap.xml にも載せず、検索にも出さない -->
+    <meta name="robots" content="noindex" />
+    <title>{{title}} | {{site_title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="theme-color" content="#202020" />
+    <!-- FAVICON -->
+    <link rel="icon" sizes="16x16" href="favicon.ico" />
+    <link rel="icon" sizes="32x32" href="favicon.ico" />
+    <link rel="icon" sizes="48x48" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <!-- FONT (M PLUS 1 Code, SIL OFL 1.1) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400&display=swap" rel="stylesheet" />
+    <!-- CSS (色は style.css の :root だけ) -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/chords.css" />
+</head>
+
+<body>
+    <main>
+        <nav class="songs" id="songs"></nav>
+        <details class="about" id="aboutBox"><summary><span class="ttl">この進行について</span><span class="teaser" id="teaser"></span></summary><div id="about"></div></details>
+
+        <div class="heads">
+            <div class="now"><span class="name" id="nowName"></span><span class="deg" id="nowDeg"></span></div>
+            <div class="next">next<span class="name" id="nextName"></span><span class="count" id="count"></span></div>
+        </div>
+        <div class="dia" id="dia"></div>
+        <div class="dia-note" id="diaNote"></div>
+        <div class="boardwrap" id="boardwrap"><div class="board" id="board"></div></div>
+
+        <div class="beats" id="beats"></div>
+
+        <div class="player">
+            <button id="play">[ play ]</button>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置" />
+            <span class="time" id="time">0:00 / 0:00</span>
+            <label class="vol">vol <input id="vol" type="range" min="0" max="100" value="80" aria-label="音量" /></label>
+        </div>
+
+        <div class="chart" id="chart"></div>
+    </main>
+
+    <audio id="audio" preload="auto"></audio>
+    <div id="tip" role="tooltip"></div>
+    <script src="js/chords.js"></script>
+</body>
+
+</html>
