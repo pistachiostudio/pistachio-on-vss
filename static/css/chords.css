@@ -63,12 +63,12 @@ button:hover { color: var(--lamp); }
 
 /* 横長の指板。左がボディ、右がヘッド。上が 6 弦。フレットの幅はヘッドに近いほど広い(本物と同じ 2^(1/12) の比) */
 .boardwrap { overflow-x: auto; scrollbar-color: var(--scene-dim) transparent; padding-bottom: 4px; }
-.board { display: grid; grid-auto-rows: 26px; width: max-content; margin-left: auto; }
-.board > span { position: relative; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--scene); }
+.board { display: grid; grid-auto-rows: 26px; width: max-content; }
+.board > span { position: relative; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--scene); }
 .board > span.s::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: var(--sw) solid var(--scene); }
-.board > span.nut { border-right: 4px solid var(--fur); }
-.board > span.open { border-left: 0; color: var(--fur-dim); font-size: 13px; }
-.board > span.n { border-left-color: transparent; color: var(--fur-dim); font-size: 11px; align-items: flex-start; }
+.board > span.nut { border-left: 4px solid var(--fur); }
+.board > span.open { border-right: 0; color: var(--fur-dim); font-size: 13px; }
+.board > span.n { border-right-color: transparent; color: var(--fur-dim); font-size: 11px; align-items: flex-start; }
 .board > span.n.mk { color: var(--fur); }
 .board b { position: relative; z-index: 1; font-weight: 400; font-size: 18px; line-height: 1; background: var(--bg); border-radius: 50%; color: var(--white); }
 /* 押さえるところ。丸の中にルートからの度数(R, 3, ♭7, 9, ♭13 …) */
