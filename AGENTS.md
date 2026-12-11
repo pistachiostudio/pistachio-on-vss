@@ -41,6 +41,7 @@
 | 「公式アカウント(FIND US)を足して/直して」 | `partials/find_us.md` | **`layouts/index.html` の JSON-LD の `sameAs` と `static/llms.txt` の 2 か所も合わせる** |
 | 「新しいページを作って」 | ルートに `名前.md` | frontmatter に `title` / `description` / `post_slug` を書き、`static/sitemap.xml` にも足す(→ [9. 検索まわり](#9-検索まわりseo-と-ai-向け)) |
 | 「告知を一時的に隠して」 | 該当の `.md` | HTML コメント `<!-- ... -->` で囲む(`allow_dangerous_html = true` なので効く) |
+| 「/chords に◯◯の曲を足して」 | `static/js/chords.js` と `static/audio/` | 音源は 1 分に切ってフェードアウト。未発表曲は置かない(→ [12.](#12-コードと押さえ方のページchords)) |
 | 「表示を確認して」 | — | `vss build` → `vss serve`(→ [3. ビルドとプレビュー](#3-ビルドとプレビュー)) |
 | 「公開して」 | — | ブランチ → コミット → PR → ユーザーの OK でマージ → 本番を確認(→ [10. 公開の流れ](#10-公開の流れと-ci)) |
 
@@ -95,12 +96,14 @@ vss serve        # ファイル変更を見ながらローカルプレビュー(
   contact.md           連絡先。メールアドレスとコピーボタン(js/copy.js)
   cbscin.md            CBS と Chicken Is Nice(ハウスバンド)のメンバーとパート
   game.md / oldnews.md / 20230826.md   どこからもリンクされていないページ(sitemap.xml にも載せていない)
+  chords.md            曲を流しながらコードと押さえ方を見るページ(/chords)。メンバー確認用で、どこからもリンクせず noindex。frontmatter だけ(→ 12.)
   404.md               ない URL で GitHub Pages が返すページ。frontmatter の title だけ(layouts/404.html を使う)
 partials/            トップの各ブロックの中身(ひとこと / next_shows / members / find_us)。単独のページにはならない
 layouts/             HTML テンプレート。ページと同名の layout があればそれ、なければ default.html
   index.html           トップ用(犬のデータ dogs.js も読む。JSON-LD もここだけ)
   default.html         下のページ用(景色だけ。"← Top" とページ見出しを出す。copy.js を読む)
   404.html             404.md 用。default.html とほぼ同じで、<base href="/"> と noindex がある(→ 11.)
+  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS だけ共通で、ヘッダー・フッター・景色(canvas)はない。noindex
 static/              そのまま dist/ にコピーされる静的ファイル
   css/style.css        すべての CSS。色は :root のトークンだけ
   js/scene.js          うしろの canvas に、夜の川べり(と犬)を文字で描く(約 60KB)
@@ -108,6 +111,9 @@ static/              そのまま dist/ にコピーされる静的ファイル
   js/dogs.js           犬の濃淡と形のデータ(写真から作ったもの。約 220KB。手で編集しない)
   js/tune.js           釣り人の合言葉で鳴る曲(曲データは暗号化してある。scene.js が必要なときだけ読む)
   js/copy.js           data-copy のボタンでコピーして copied! を出す(contact.md のメールアドレス。default.html が読む)
+  js/chords.js         /chords のページの中身。曲のデータ(SONGS)もここ
+  css/chords.css       /chords のページだけで使う CSS
+  audio/               /chords で流す音源。1 分ほどに切ってフェードアウトさせたものだけを置く
   sitemap.xml          Search Console に送るサイトマップ。手書き。リンクのあるページだけ載せている
   robots.txt           全部許可と、sitemap.xml の場所
   llms.txt             AI 向けのサイト案内(llmstxt.org の形式)。変わりにくい事実とページへのリンクだけ書く
@@ -211,6 +217,8 @@ post_slug: "past"
   | `<body>` | | | `class="lost"`(釣り人が何も釣れない) |
   | canvas の `aria-label` | 川べりの黒い犬 | 夜の川べり | 夜の川べり |
 
+- `layouts/chords.html`(/chords 用)は上の 3 つとは別もの。`<head>` の GA・favicon・manifest・フォント・`style.css` だけ合わせていて、
+  ヘッダー・フッター・景色はない。`<head>` の共通部分を変えるときは、ここも直す。
 - スクリプトや長い CSS はレイアウトに直書きせず `static/` に置く(テンプレートの `{{ }}` とぶつからないように)。
   JSON-LD のように直書きするときは、`}}` が続かないよう閉じかっこを行で分ける。
 - レイアウトの先頭(`<!DOCTYPE html>` の前)のコメントに、figlet の ASCII ロゴがある。README のロゴと同じもの。
@@ -290,7 +298,7 @@ post_slug: "past"
 **色は `static/css/style.css` の `:root` のトークンだけで管理する。** canvas もここから色を読む。
 ほかの場所に色を直接書かないこと。新しい色が要るときは `:root` にトークンを足す。
 
-`--bg` / `--fur-dim` / `--fur` / `--white` / `--tongue` / `--scene-dim` / `--scene` / `--water` / `--lamp` / `--lantern` / `--float`
+`--bg` / `--fur-dim` / `--fur` / `--white` / `--tongue` / `--scene-dim` / `--scene` / `--water` / `--lamp` / `--lamp-wash` / `--lantern` / `--float`
 
 例外: `static/manifest.json` の `theme_color` / `background_color` と、レイアウトの
 `<meta name="theme-color">` は `--bg` と同じ値(#202020)を直書きしている。`--bg` を変えたら合わせる。
@@ -301,7 +309,7 @@ post_slug: "past"
 
 - **ページを足すときは `title` / `description` / `post_slug` を書き、`static/sitemap.xml` にも足す**(→ [5.](#5-ページと-frontmatter))。
   - sitemap.xml には、サイト内からリンクのあるページだけ載せている(トップ / past / social / contact / cbscin)。
-    game / oldnews / 20230826 は載せていない。ページを足したり消したりしたら合わせる。
+    game / oldnews / 20230826 / chords は載せていない。ページを足したり消したりしたら合わせる。
 - `<head>` に出しているもの: description、canonical、OGP(`og:type` / `og:site_name` / `og:locale=ja_JP` / `og:title` /
   `og:description` / `og:url` / `og:image`)、`twitter:card=summary`(OGP 画像が正方形なので `summary_large_image` にしない)、`twitter:site=@pstchstd`。
 - トップ(`layouts/index.html`)の `<head>` には JSON-LD を直書きしている。
@@ -391,7 +399,24 @@ post_slug: "past"
 
 ---
 
-## 12. 人が AI を使わずに直すとき
+## 12. コードと押さえ方のページ(/chords)
+
+- 曲(1 分ほど)を流しながら、いまのコードと次のコード、横長の指板(左がボディ、右がヘッド、上が 6 弦、1〜15 フレット)、
+  ダイアトニックの何番目か、曲全体のコード譜を出す。押さえる丸の中には、ルートからの度数(R / 3 / ♭7 / 9 …)が出る。
+- **メンバー確認用。** どこからもリンクせず、sitemap.xml にも llms.txt にも載せず、`noindex` を付けている。
+  公開リポジトリなので、URL を知らなくてもリポジトリからは見える。
+- 曲を足すときは、`static/js/chords.js` の `SONGS` に 1 曲ぶん足し、音源を `static/audio/` に置く。
+  - `sections`: 同じ並び(`loop`)をくり返すかたまり。`start` は最初の 1 拍目の秒、`loop` は `[コード名, 拍数]`、`times` は回数。
+  - `shapes`: コード名ごとの押さえ方(6 弦 → 1 弦のフレット、`x` はミュート)。度数はコード名から計算する。
+  - `key` と `degrees`(コード名 → ローマ数字の度数)を書くと、ダイアトニックの段が出る。`about` と `teaser` は「この進行について」の中身。
+  - 拍の長さと切り替わりの時刻は、音源を解析して決め、メンバーに耳で確かめてもらう。
+- **音源は 1 分ほどに切り、最後をフェードアウトさせたものだけを置く**(ffmpeg の `-t` と `afade`)。全曲はコミットしない。
+  **未発表の曲は置かない**(公開リポジトリなので、置いた時点で誰でも聴ける)。
+- 解説の文は、お客さんも読むので、教える口調にしない。用語には `<span class="term" data-term="…">` を付け、`GLOSSARY` に意味を書くと、マウスを乗せたとき(スマホは押したとき)に出る。
+
+---
+
+## 13. 人が AI を使わずに直すとき
 
 - ページの中身は、ルートと `partials/` の Markdown を直接編集するだけ(→ [2. よくある依頼](#2-よくある依頼と触るファイル))。書き方は既存の行をまねる。
 - ヘッダーとフッターは Markdown ではなく `layouts/*.html` にある。
@@ -399,7 +424,7 @@ post_slug: "past"
 
 ---
 
-## 13. 参考リンク
+## 14. 参考リンク
 
 - VSS: [GitHub](https://github.com/veltiosoft/vss) / [ドキュメント](https://vss.veltiosoft.dev/)
 - GitHub Pages: [カスタム GitHub Actions ワークフローで公開する](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow) /
