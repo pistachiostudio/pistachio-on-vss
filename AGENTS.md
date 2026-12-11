@@ -41,7 +41,7 @@
 | 「公式アカウント(FIND US)を足して/直して」 | `partials/find_us.md` | **`layouts/index.html` の JSON-LD の `sameAs` と `static/llms.txt` の 2 か所も合わせる** |
 | 「新しいページを作って」 | ルートに `名前.md` | frontmatter に `title` / `description` / `post_slug` を書き、`static/sitemap.xml` にも足す(→ [9. 検索まわり](#9-検索まわりseo-と-ai-向け)) |
 | 「告知を一時的に隠して」 | 該当の `.md` | HTML コメント `<!-- ... -->` で囲む(`allow_dangerous_html = true` なので効く) |
-| 「/chords に◯◯の曲を足して」 | `static/js/chords.js` と `static/audio/` | 音源は 1 分に切ってフェードアウト。未発表曲は置かない(→ [12.](#12-コードと押さえ方のページchords)) |
+| 「/chords に◯◯の曲を足して」 | `static/js/chords.js` と `static/audio/` | **`chords-song` スキルを使う**(`.claude/skills/chords-song/`)。音源は 1 分に切ってフェードアウト。未発表曲は置かない(→ [12.](#12-コードと押さえ方のページchords)) |
 | 「表示を確認して」 | — | `vss build` → `vss serve`(→ [3. ビルドとプレビュー](#3-ビルドとプレビュー)) |
 | 「公開して」 | — | ブランチ → コミット → PR → ユーザーの OK でマージ → 本番を確認(→ [10. 公開の流れ](#10-公開の流れと-ci)) |
 
@@ -128,6 +128,7 @@ Makefile             VSS の取得(版と SHA256 を固定)とビルド
   dependabot.yml                アクションの更新 PR を月 1 回まとめて作る
 .claude/
   skills/live-update/  プロジェクト用スキル。NEXT SHOWS の追加と、終わった公演の past.md への移動
+  skills/chords-song/  プロジェクト用スキル。/chords への曲の追加。音源の解析スクリプト analyze.py も入っている
   launch.json          プレビュー用の dev サーバー設定
 prototypes/          (追跡対象外)デザインの試作。コミットしない
 ```
@@ -408,6 +409,7 @@ post_slug: "past"
 - **メンバー確認用。** どこからもリンクせず、sitemap.xml にも llms.txt にも載せず、`noindex` を付けている。
   公開リポジトリなので、URL を知らなくてもリポジトリからは見える。
 - 曲を足すときは、`static/js/chords.js` の `SONGS` に 1 曲ぶん足し、音源を `static/audio/` に置く。
+  手順(聞き取り・音源の切り方・解析・確かめ方)は `chords-song` スキル(`.claude/skills/chords-song/SKILL.md`)にまとめてある。
   - `sections`: 同じ並び(`loop`)をくり返すかたまり。`start` は最初の 1 拍目の秒、`loop` は `[コード名, 拍数]`、`times` は回数。
   - `shapes`: コード名ごとの押さえ方(6 弦 → 1 弦のフレット、`x` はミュート)。度数はコード名から計算する。
   - `key` と `degrees`(コード名 → ローマ数字の度数)を書くと、ダイアトニックの段が出る。`about` と `teaser` は「この進行について」の中身。
