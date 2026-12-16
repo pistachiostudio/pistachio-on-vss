@@ -8,7 +8,7 @@
 - ryo takahashi
   - [x](https://x.com/aaairyo)
   - [spotify](https://open.spotify.com/playlist/7FJOcbpv7g1RETiUAZrJ7Z)
-- [Quojama](https://quojama.com)
+- [Yuki Koyama](https://quojama.com)
 - ESME MORI
   - [web](https://esmemori.com/)
   - [spotify](https://open.spotify.com/artist/76H8LGZ7isj2XG6ZRMYpzK)

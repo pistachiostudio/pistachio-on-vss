@@ -21,7 +21,7 @@ Key, Compose, Arrange
 
 Bass
 
-#### Yuki Koyama (Quojama)
+#### Yuki Koyama
 
 Guitar, Sampler, Sampling
 
