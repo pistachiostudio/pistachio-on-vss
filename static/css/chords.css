@@ -16,6 +16,9 @@ button:hover { color: var(--lamp); }
 .songs button { color: var(--fur-dim); }
 .songs button.on { color: var(--white); }
 .songs button.on::before { content: "> "; color: var(--lamp); }
+.req { margin: 0 0 16px; font-size: 11px; }
+.req a { color: var(--fur-dim); text-decoration-color: var(--scene); }
+.req a:hover { color: var(--fur); }
 /* 音楽的な解説 */
 .about { font-size: 13px; line-height: 1.8; margin: 0 0 32px; color: var(--fur); }
 .about { margin-bottom: 24px; }
