@@ -110,6 +110,21 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
 .copied { margin-left: 8px; font-size: 11px; color: var(--fur); visibility: hidden; opacity: 0; transition: opacity .2s; }
 .copied.on { visibility: visible; opacity: 1; }
 
+/* note.md: 管理人へのひとことのフォーム。下線だけの欄と、copy と同じ形の send ボタン */
+.note textarea {
+    display: block; width: 100%; max-width: 36em; box-sizing: border-box; padding: 6px 0; resize: vertical;
+    border: 0; border-bottom: 1px dashed var(--scene); border-radius: 0; background: var(--bg);
+    font: inherit; line-height: 1.8; color: var(--white); caret-color: var(--float); outline: none;
+}
+.note textarea:focus { border-bottom-color: var(--fur); }
+.note textarea::placeholder { color: var(--fur-dim); }
+.note .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.note .send .copy { margin-left: 0; }
+.note button:disabled { opacity: .5; cursor: default; }
+.sent { margin-left: 10px; font-size: 11px; color: var(--fur); visibility: hidden; }
+.sent.on { visibility: visible; }
+@media (pointer: coarse) { .note textarea { font-size: 16px; } }
+
 /* 釣り人の頭を押すと出る、小さな合言葉の欄(js/scene.js が作る)。頭の上ではカーソルを指にする */
 html.fisher-hover, html.fisher-hover body { cursor: pointer; }
 /* 枠は付けず、景色の文字と同じ大きさで「> 」と下線だけ。文字の大きさとマスの位置は scene.js が合わせる */

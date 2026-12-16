@@ -96,6 +96,7 @@ vss serve        # ファイル変更を見ながらローカルプレビュー(
   contact.md           連絡先。メールアドレスとコピーボタン(js/copy.js)
   cbscin.md            CBS と Chicken Is Nice(ハウスバンド)のメンバーとパート
   game.md / oldnews.md / 20230826.md   どこからもリンクされていないページ(sitemap.xml にも載せていない)
+  note.md              管理人へのひとこと(/note)。名前もメールも聞かない、返事なしの一方通行のフォーム。全ページのフッターからリンクしている(→ 13.)
   chords.md            曲を流しながらコードと押さえ方を見るページ(/chords)。トップの PLAY ALONG からリンクしている。frontmatter だけ(→ 12.)
   404.md               ない URL で GitHub Pages が返すページ。frontmatter の title だけ(layouts/404.html を使う)
 partials/            トップの各ブロックの中身(ひとこと / next_shows / members / chords / find_us)。単独のページにはならない
@@ -103,6 +104,7 @@ layouts/             HTML テンプレート。ページと同名の layout が�
   index.html           トップ用(犬のデータ dogs.js も読む。JSON-LD もここだけ)
   default.html         下のページ用(景色だけ。"← Top" とページ見出しを出す。copy.js を読む)
   404.html             404.md 用。default.html とほぼ同じで、<base href="/"> と noindex がある(→ 11.)
+  note.html            note.md 用。default.html と同じで、本文のあとにフォームがあり、copy.js の代わりに note.js を読む
   chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS、ヘッダー、うしろの景色(scene.js)は共通。フッターはない
 static/              そのまま dist/ にコピーされる静的ファイル
   css/style.css        すべての CSS。色は :root のトークンだけ
@@ -111,6 +113,7 @@ static/              そのまま dist/ にコピーされる静的ファイル
   js/dogs.js           犬の濃淡と形のデータ(写真から作ったもの。約 220KB。手で編集しない)
   js/tune.js           釣り人の合言葉で鳴る曲(曲データは暗号化してある。scene.js が必要なときだけ読む)
   js/copy.js           data-copy のボタンでコピーして copied! を出す(contact.md のメールアドレス。default.html が読む)
+  js/note.js           /note のフォームを Google フォームへ送る(→ 13.)
   js/chords.js         /chords のページの中身。曲のデータ(SONGS)もここ
   css/chords.css       /chords のページだけで使う CSS
   audio/               /chords で流す音源。1 分ほどに切ってフェードアウトさせたものだけを置く
@@ -205,7 +208,8 @@ post_slug: "past"
   ramhorns の `{{>file}}`(HTML の include)は使えない(ビルドエラー)。
 - **3 つのレイアウトはほぼ同じ中身の複製。** 共通部分を変えるときは 3 ファイルとも直す。共通部分は次のとおり。
   - `<head>` の GA・OGP・favicon・manifest・フォント・CSS
-  - ヘッダー(サイト名とタグライン)、フッター
+  - ヘッダー(サイト名とタグライン)、フッター(「管理人へ →」で /note へのリンクもある)
+  - `layouts/note.html` も `default.html` の複製なので、共通部分を変えるときはここも直す
   - 外部リンクを新しいタブで開くスクリプト、`©` の年を入れるスクリプト
 - **ただし `<head>` などには、わざと違う部分がある。** ほかのレイアウトへそのまま写さないこと。
 
@@ -312,7 +316,7 @@ post_slug: "past"
 ## 9. 検索まわり(SEO と AI 向け)
 
 - **ページを足すときは `title` / `description` / `post_slug` を書き、`static/sitemap.xml` にも足す**(→ [5.](#5-ページと-frontmatter))。
-  - sitemap.xml には、サイト内からリンクのあるページだけ載せている(トップ / past / social / contact / cbscin / chords)。
+  - sitemap.xml には、サイト内からリンクのあるページだけ載せている(トップ / past / social / contact / cbscin / chords / note)。
     game / oldnews / 20230826 は載せていない。ページを足したり消したりしたら合わせる。
 - `<head>` に出しているもの: description、canonical、OGP(`og:type` / `og:site_name` / `og:locale=ja_JP` / `og:title` /
   `og:description` / `og:url` / `og:image`)、`twitter:card=summary`(OGP 画像が正方形なので `summary_large_image` にしない)、`twitter:site=@pstchstd`。
@@ -422,7 +426,20 @@ post_slug: "past"
 
 ---
 
-## 13. 人が AI を使わずに直すとき
+## 13. 管理人へのひとこと(/note)
+
+- 全ページのフッターの「管理人へ →」から開く。名前もメールアドレスも聞かないので、返事はできない。
+- 送り先は管理人の Google フォーム(質問は段落 1 つだけ)。回答は Google フォームの「回答」タブで読む。
+  - `layouts/note.html` の `<form>` の `data-action`(フォームの `…/formResponse` の URL)と `data-entry`(質問の `entry.番号`)で決まる。
+    フォームを作り直したら、この 2 つを直す。`entry.番号` は、フォームの `viewform` の HTML の `FB_PUBLIC_LOAD_DATA_` にある質問の番号。
+  - Google フォームは別のサイトからの送信に結果を返さない(no-cors)ので、ページは送ったら「届きました」と出すだけ。届いたかは回答タブで確かめる。
+  - フォームの設定は「メールアドレスを収集しない」「ログイン必須にしない」。オンにするとログインしていない人が送れなくなる。
+- `<textarea>` と `<script>` は Markdown の中では文字にされてしまうので、フォームは `note.md` ではなくレイアウトに書いている。
+- いたずら対策は、人には見えない欄(`.hp`)だけ。埋まっていたら送ったふりをする。荒らされたら、Google フォームで回答の受付を止める。
+
+---
+
+## 14. 人が AI を使わずに直すとき
 
 - ページの中身は、ルートと `partials/` の Markdown を直接編集するだけ(→ [2. よくある依頼](#2-よくある依頼と触るファイル))。書き方は既存の行をまねる。
 - ヘッダーとフッターは Markdown ではなく `layouts/*.html` にある。
@@ -430,7 +447,7 @@ post_slug: "past"
 
 ---
 
-## 14. 参考リンク
+## 15. 参考リンク
 
 - VSS: [GitHub](https://github.com/veltiosoft/vss) / [ドキュメント](https://vss.veltiosoft.dev/)
 - GitHub Pages: [カスタム GitHub Actions ワークフローで公開する](https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow) /
