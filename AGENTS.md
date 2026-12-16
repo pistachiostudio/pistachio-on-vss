@@ -41,7 +41,7 @@
 | 「公式アカウント(FIND US)を足して/直して」 | `partials/find_us.md` | **`layouts/index.html` の JSON-LD の `sameAs` と `static/llms.txt` の 2 か所も合わせる** |
 | 「新しいページを作って」 | ルートに `名前.md` | frontmatter に `title` / `description` / `post_slug` を書き、`static/sitemap.xml` にも足す(→ [9. 検索まわり](#9-検索まわりseo-と-ai-向け)) |
 | 「告知を一時的に隠して」 | 該当の `.md` | HTML コメント `<!-- ... -->` で囲む(`allow_dangerous_html = true` なので効く) |
-| 「/chords に◯◯の曲を足して」 | `static/js/chords.js` と `static/audio/` | **`chords-song` スキルを使う**(`.claude/skills/chords-song/`)。音源は 1 分に切ってフェードアウト。未発表曲は置かない(→ [12.](#12-コードと押さえ方のページchords)) |
+| 「/chords に◯◯の曲を足して」 | `static/js/chords.js` と `static/audio/`、`partials/chords.md` | **`chords-song` スキルを使う**(`.claude/skills/chords-song/`)。音源は 1 分に切ってフェードアウト。未発表曲は置かない(→ [12.](#12-コードと押さえ方のページchords)) |
 | 「表示を確認して」 | — | `vss build` → `vss serve`(→ [3. ビルドとプレビュー](#3-ビルドとプレビュー)) |
 | 「公開して」 | — | ブランチ → コミット → PR → ユーザーの OK でマージ → 本番を確認(→ [10. 公開の流れ](#10-公開の流れと-ci)) |
 
@@ -96,14 +96,14 @@ vss serve        # ファイル変更を見ながらローカルプレビュー(
   contact.md           連絡先。メールアドレスとコピーボタン(js/copy.js)
   cbscin.md            CBS と Chicken Is Nice(ハウスバンド)のメンバーとパート
   game.md / oldnews.md / 20230826.md   どこからもリンクされていないページ(sitemap.xml にも載せていない)
-  chords.md            曲を流しながらコードと押さえ方を見るページ(/chords)。メンバー確認用で、どこからもリンクせず noindex。frontmatter だけ(→ 12.)
+  chords.md            曲を流しながらコードと押さえ方を見るページ(/chords)。トップの PLAY ALONG からリンクしている。frontmatter だけ(→ 12.)
   404.md               ない URL で GitHub Pages が返すページ。frontmatter の title だけ(layouts/404.html を使う)
-partials/            トップの各ブロックの中身(ひとこと / next_shows / members / find_us)。単独のページにはならない
+partials/            トップの各ブロックの中身(ひとこと / next_shows / members / chords / find_us)。単独のページにはならない
 layouts/             HTML テンプレート。ページと同名の layout があればそれ、なければ default.html
   index.html           トップ用(犬のデータ dogs.js も読む。JSON-LD もここだけ)
   default.html         下のページ用(景色だけ。"← Top" とページ見出しを出す。copy.js を読む)
   404.html             404.md 用。default.html とほぼ同じで、<base href="/"> と noindex がある(→ 11.)
-  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS、ヘッダー、うしろの景色(scene.js)は共通。フッターはない。noindex
+  chords.html          chords.md 用。<head> の GA・favicon・フォント・CSS、ヘッダー、うしろの景色(scene.js)は共通。フッターはない
 static/              そのまま dist/ にコピーされる静的ファイル
   css/style.css        すべての CSS。色は :root のトークンだけ
   js/scene.js          うしろの canvas に、夜の川べり(と犬)を文字で描く(約 60KB)
@@ -167,7 +167,7 @@ post_slug: "past"
 
 ## 6. トップページの中身(partials/)
 
-トップの 4 ブロックは、VSS の Markdown パーシャル機能で `partials/` の .md から差し込んでいる。
+トップの 5 ブロックは、VSS の Markdown パーシャル機能で `partials/` の .md から差し込んでいる。
 `partials/` の .md は単独のページにならず、frontmatter も公開されない。`index.md` 自体は frontmatter だけで、中身はない。
 
 | ファイル | ブロック | 書き方 |
@@ -175,6 +175,7 @@ post_slug: "past"
 | `partials/ひとこと.md` | ひとこと | 普通の文章。話題ごとに空行で区切る。空にするとブロックごと消える |
 | `partials/next_shows.md` | NEXT SHOWS | past.md と同じ。`YYYY.MM.DD` の行、空行、`  - 出演 @会場, 地名`。詳細未定は `  - TBA (;@_@)`。空にすると "Nothing on the calendar yet! L(@_@;)" |
 | `partials/members.md` | MEMBERS | `- [名前](URL)`。リンクが複数ある人は `- 名前` の下に `  - [web](URL)` のように字下げして並べる(押すと開く形になる) |
+| `partials/chords.md` | PLAY ALONG | `- [曲名](/chords?song=<id>)` のリスト。/chords に曲を足したら 1 行足す。空にするとブロックごと消える |
 | `partials/find_us.md` | FIND US | `- [名前](URL)` のリスト。変えたら JSON-LD の `sameAs` と `llms.txt` も合わせる |
 
 - 見出し、`<section>`、「Past shows →」「All accounts →」のリンク、空のときの文は `layouts/index.html` にある。
@@ -311,8 +312,8 @@ post_slug: "past"
 ## 9. 検索まわり(SEO と AI 向け)
 
 - **ページを足すときは `title` / `description` / `post_slug` を書き、`static/sitemap.xml` にも足す**(→ [5.](#5-ページと-frontmatter))。
-  - sitemap.xml には、サイト内からリンクのあるページだけ載せている(トップ / past / social / contact / cbscin)。
-    game / oldnews / 20230826 / chords は載せていない。ページを足したり消したりしたら合わせる。
+  - sitemap.xml には、サイト内からリンクのあるページだけ載せている(トップ / past / social / contact / cbscin / chords)。
+    game / oldnews / 20230826 は載せていない。ページを足したり消したりしたら合わせる。
 - `<head>` に出しているもの: description、canonical、OGP(`og:type` / `og:site_name` / `og:locale=ja_JP` / `og:title` /
   `og:description` / `og:url` / `og:image`)、`twitter:card=summary`(OGP 画像が正方形なので `summary_large_image` にしない)、`twitter:site=@pstchstd`。
 - トップ(`layouts/index.html`)の `<head>` には JSON-LD を直書きしている。
@@ -406,8 +407,8 @@ post_slug: "past"
 
 - 曲(1 分ほど)を流しながら、いまのコードと次のコード、横長の指板(TAB 譜と同じ向き。左がヘッド、上が 1 弦、1〜15 フレット)、
   ダイアトニックの何番目か、曲全体のコード譜を出す。押さえる丸の中には、ルートからの度数(R / 3 / ♭7 / 9 …)が出る。
-- **メンバー確認用。** どこからもリンクせず、sitemap.xml にも llms.txt にも載せず、`noindex` を付けている。
-  公開リポジトリなので、URL を知らなくてもリポジトリからは見える。
+- トップの PLAY ALONG(`partials/chords.md`)から、曲ごとに `/chords?song=<id>` でリンクしている。sitemap.xml と llms.txt にも載せている。
+  2026-12 まではメンバー確認用で、リンクせず noindex にしていた。
 - 曲を足すときは、`static/js/chords.js` の `SONGS` に 1 曲ぶん足し、音源を `static/audio/` に置く。
   手順(聞き取り・音源の切り方・解析・確かめ方)は `chords-song` スキル(`.claude/skills/chords-song/SKILL.md`)にまとめてある。
   - `sections`: 同じ並び(`loop`)をくり返すかたまり。`start` は最初の 1 拍目の秒、`loop` は `[コード名, 拍数]`、`times` は回数。

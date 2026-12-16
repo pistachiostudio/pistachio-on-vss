@@ -1,0 +1,3 @@
+- [sudori](/chords?song=sudori)
+- [yes?](/chords?song=yes)
+- [Telepathy 2](/chords?song=telepathy2)

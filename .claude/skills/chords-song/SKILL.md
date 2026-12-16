@@ -105,6 +105,6 @@ Sudori の書き方をまねる。
 ### 6. PR にする
 
 - AGENTS.md の「1. 基本ルール」と「10. 公開の流れ」どおり。ブランチを切り、頼まれたらコミット → PR、OK が出たらマージ。
-- コミットに入れるのは `static/js/chords.js` と `static/audio/<id>.mp3` だけ(WAV は入れない。元の全曲は、例外で全曲を置くと決めたときだけ)。全曲などの例外を足したときは AGENTS.md もいっしょに入れる。
-- /chords はどこからもリンクせず noindex。曲を足してもリンクや sitemap.xml は触らない。
+- コミットに入れるのは `static/js/chords.js`、`static/audio/<id>.mp3`、`partials/chords.md` だけ(WAV は入れない。元の全曲は、例外で全曲を置くと決めたときだけ)。全曲などの例外を足したときは AGENTS.md もいっしょに入れる。
+- トップの PLAY ALONG(`partials/chords.md`)に `- [曲名](/chords?song=<id>)` を 1 行足す。sitemap.xml は /chords だけを載せているので触らない。
 - マージ後、本番で `https://pistachiostudio.net/chords?song=<id>` が鳴り、音源が決めた長さ(ふつうは 1 分)で終わることを確かめる。
