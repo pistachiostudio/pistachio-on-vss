@@ -1,7 +1,3 @@
-2026.12.12
-
-  - AFRO with CBS & Chicken Is Nice @Spotify O-EAST, Shibuya [>>>](https://eplus.jp/afro/)
-
 2026.12.20
 
   - [S/O] L’ULTIMO Anno 26 suzuki mamiko one-man LIVE @The Garden Hall, Ebisu
