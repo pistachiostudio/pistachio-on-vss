@@ -8,6 +8,10 @@ post_slug: "past"
 
 ### 2026
 
+12.12
+
+  - AFRO with CBS & Chicken Is Nice @Spotify O-EAST, Shibuya
+
 11.21
 
   - CBS & Chicken Is Nice @Bar Chit Chat, Shin-Yurigaoka
