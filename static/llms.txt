@@ -14,6 +14,7 @@
 - [Chords](https://pistachiostudio.net/chords): 曲を流しながら、コード進行とギターの押さえ方を見るページ
 - [Social](https://pistachiostudio.net/social): Pistachio Studio とメンバーの Web サイト、X、Instagram などの一覧
 - [Contact](https://pistachiostudio.net/contact): 連絡先
+- [Note](https://pistachiostudio.net/note): 管理人へのひとこと(名前なし、返事なしの一方通行のフォーム)
 
 ## Official accounts
 
