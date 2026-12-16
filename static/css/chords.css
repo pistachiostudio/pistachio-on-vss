@@ -16,7 +16,7 @@ button:hover { color: var(--lamp); }
 .songs button { color: var(--fur-dim); }
 .songs button.on { color: var(--white); }
 .songs button.on::before { content: "> "; color: var(--lamp); }
-.req { margin: 0 0 16px; font-size: 11px; }
+.site.chords .req { margin: -4px 0 24px; font-size: 11px; }   /* .site p の margin: 0 より強くする */
 .req a { color: var(--fur-dim); text-decoration-color: var(--scene); }
 .req a:hover { color: var(--fur); }
 /* 音楽的な解説 */
