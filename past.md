@@ -8,6 +8,10 @@ post_slug: "past"
 
 ### 2026
 
+12.20
+
+  - L’ULTIMO Anno 26 suzuki mamiko one-man LIVE @The Garden Hall, Ebisu
+
 12.12
 
   - AFRO with CBS & Chicken Is Nice @Spotify O-EAST, Shibuya
