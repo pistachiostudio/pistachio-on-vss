@@ -13,7 +13,7 @@ post_slug: "cbscin"
 
 Drums, Rhythm Programming, Compose
 
-#### Junya Mori (ESME MORI)
+#### ESME MORI
 
 Key, Compose, Arrange
 
@@ -25,7 +25,7 @@ Bass
 
 Guitar, Sampler, Sampling
 
-#### Toru Tomikura (TiMT)
+#### TiMT
 
 Guitar, Drums, Sampler, Compose
 
