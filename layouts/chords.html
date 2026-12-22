@@ -16,6 +16,11 @@ ______ _     _             _     _
 <html lang="ja">
 
 <head>
+    <!-- 文字コードは先頭の 1024 バイトまでに書く決まり。color-scheme で、スクロールバーや入力欄、読み込み中の地も暗くする -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-5W20EVMG6T"></script>
     <script>
@@ -25,12 +30,22 @@ ______ _     _             _     _
         gtag('config', 'G-5W20EVMG6T');
     </script>
 
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{title}} | {{site_title}}</title>
     <!-- description は書かず、ほかのページと同じ vss.toml の site_description(タグライン)を出す -->
     <meta name="description" content="{{#description}}{{description}}{{/description}}{{^description}}{{site_description}}{{/description}}" />
+    <!-- ?song= が付いていても、検索エンジンには /chords の 1 ページとして伝える -->
+    {{#post_slug}}<link rel="canonical" href="{{base_url}}{{post_slug}}" />{{/post_slug}}
     <meta name="theme-color" content="#202020" />
+    <!-- SNS LINK PREVIEW METADATA OGP -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{site_title}}" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content="{{title}} | {{site_title}}" />
+    <meta property="og:description" content="{{#description}}{{description}}{{/description}}{{^description}}{{site_description}}{{/description}}" />
+    {{#post_slug}}<meta property="og:url" content="{{base_url}}{{post_slug}}" />{{/post_slug}}
+    <meta property="og:image" content="https://pistachiostudio.net/og_image_banana_maru.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@pstchstd" />
     <!-- FAVICON -->
     <link rel="icon" sizes="16x16" href="favicon.ico" />
     <link rel="icon" sizes="32x32" href="favicon.ico" />
@@ -57,7 +72,8 @@ ______ _     _             _     _
             <p class="tag">Neighborhood recording crew from kngw, Japan.</p>
         </header>
 
-        <nav class="songs" id="songs"></nav>
+        <h2 class="vh">{{title}}</h2>
+        <nav class="songs" id="songs" aria-label="曲"></nav>
         <!-- ほかの曲のリクエストは、管理人への連絡(/note)へ -->
         <p class="req"><a href="/note">ほかの曲のリクエスト &rarr;</a></p>
         <details class="about" id="aboutBox"><summary><span class="ttl">この進行について</span><span class="teaser" id="teaser"></span></summary><div id="about"></div></details>
@@ -73,7 +89,7 @@ ______ _     _             _     _
         <div class="beats" id="beats"></div>
 
         <div class="player">
-            <button id="play">[ play ]</button>
+            <button type="button" id="play">[ play ]</button>
             <input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置" />
             <span class="time" id="time">0:00 / 0:00</span>
             <label class="vol">vol <input id="vol" type="range" min="0" max="100" value="80" aria-label="音量" /></label>
@@ -82,7 +98,8 @@ ______ _     _             _     _
         <div class="chart" id="chart"></div>
     </main>
 
-    <audio id="audio" preload="auto"></audio>
+    <!-- 曲は、再生したところから少しずつ読む(開いただけでは長さだけ) -->
+    <audio id="audio" preload="metadata"></audio>
     <div id="tip" role="tooltip"></div>
     <script src="js/chords.js"></script>
     <script src="js/scene.js"></script>

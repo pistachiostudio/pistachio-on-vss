@@ -90,7 +90,7 @@ post_slug: "past"
 
 08.05
 
-  - CBS @City LIghts Ohashi, Ikejiri Ohashi
+  - CBS @City Lights Ohashi, Ikejiri Ohashi
 
 07.09
 
@@ -120,7 +120,7 @@ post_slug: "past"
 
 10.30
 
-  - CBS & Chiecken Is Nice @Setagaya-Park.
+  - CBS & Chicken Is Nice @Setagaya-Park.
 
 10.22
   - CBS @LUSH, Shibuya.

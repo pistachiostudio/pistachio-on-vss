@@ -52,12 +52,11 @@
 
     function sample(x, y, out) {
         if (x < 0 || y < 0 || x >= W - 1 || y >= H - 1) { out.v = 0; out.a = 0; return; }
-        const i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * W + i;
-        const lerp2 = (T) => {
-            const p = T[k] + (T[k + 1] - T[k]) * fx, q = T[k + W] + (T[k + W + 1] - T[k + W]) * fx;
-            return (p + (q - p) * fy) / 255;
-        };
-        out.v = lerp2(V); out.a = lerp2(A);
+        // 1 コマに何万回も呼ばれるので、関数に分けずに書き下す
+        const i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * W + i, m = k + W;
+        const vp = V[k] + (V[k + 1] - V[k]) * fx, vq = V[m] + (V[m + 1] - V[m]) * fx;
+        const ap = A[k] + (A[k + 1] - A[k]) * fx, aq = A[m] + (A[m + 1] - A[m]) * fx;
+        out.v = (vp + (vq - vp) * fy) / 255; out.a = (ap + (aq - ap) * fy) / 255;
     }
     const sstep = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
     const gauss = (x, y, c, s) => Math.exp(-((x - c.x) ** 2 + (y - c.y) ** 2) / (2 * s * s));
@@ -119,7 +118,8 @@
         if (nx * nx + ny * ny < 1) return smp.v > .7 ? .5 : 0;
         return v;
     }
-    const smp = {}, smp2 = {};
+    const smp = { v: 0, a: 0 }, smp2 = { v: 0, a: 0 }, fur = { x: 0, y: 0 };
+    const EAR_IN = EARS.map((e) => (e.x < HEAD.x ? 1 : -1));     // 耳から見た内側の向き
     // 字の形の表: 各字を 2×4 に区切って、どこにどれだけインクがあるか
     const CHARS = " .,'`-_:;~^/()<>il" + String.fromCharCode(34, 92);   // 形で選ぶ字(輪郭や目のふち用)
     const RAMP = " .,:;~+*%&@";                    // 明るさで選ぶ字
@@ -152,6 +152,63 @@
         }
     }
 
+    // ===== 字の判子 =====
+    // 字を色ごとに 1 つずつ描いておき、毎コマは前のコマから変わったマスにだけ押す
+    // (毎コマ全部の行を fillText で描くと、それだけで描画の時間の 7 割を使う)。
+    // マスの横の位置は画素の途中に来るので、1/4 画素ずつずらした 4 通りを用意する
+    const PHASE = 4, CH0 = 33, CHN = 94;                         // 判子にする字: ! から ~ まで
+    const ATLAS = document.createElement("canvas"), ag = ATLAS.getContext("2d");
+    let PREV = new Uint16Array(0), repaint = true;               // 前のコマの字と色。repaint は、次のコマで全部描き直す印
+    function buildAtlas() {
+        const { cols, rows, cw, chh, dpr, fs } = S;
+        const bw = S.bw = Math.ceil(cw * dpr) + 2, bh = S.bh = Math.ceil(chh * dpr) + 1;
+        ATLAS.width = CHN * bw; ATLAS.height = (COLORS.length - 1) * PHASE * bh;
+        ag.font = `${fs * dpr}px "M PLUS 1 Code", monospace`; ag.textBaseline = "top";
+        for (let cl = 1; cl < COLORS.length; cl++) {
+            ag.fillStyle = COLORS[cl];
+            for (let ph = 0; ph < PHASE; ph++) for (let k = 0; k < CHN; k++)
+                ag.fillText(String.fromCharCode(CH0 + k), k * bw + ph / PHASE, ((cl - 1) * PHASE + ph) * bh);
+        }
+        // マスの左上の位置(画面の画素)。横は 1/4 画素の単位で持つ
+        S.px = Int32Array.from({ length: cols + 2 }, (_, c) => Math.round(c * cw * dpr * PHASE));
+        S.py = Int32Array.from({ length: rows + 1 }, (_, r) => Math.round(r * chh * dpr));
+        PREV = new Uint16Array(cols * rows);
+        repaint = true;
+    }
+    // c 列目の字を押す。from と w は、マスの中のどの画素からどれだけ押すか
+    function stamp(code, c, r, from, w) {
+        if (!code) return;
+        const q = S.px[c], cl = code >> 8, k = (code & 255) - CH0, h = S.py[r + 1] - S.py[r];
+        g.drawImage(ATLAS, k * S.bw + from, ((cl - 1) * PHASE + q % PHASE) * S.bh, w, h, Math.floor(q / PHASE) + from, S.py[r], w, h);
+    }
+    function paint() {
+        const { cols, rows, ch, cls, px, py } = S;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.fillStyle = BG;
+        if (repaint) { g.fillRect(0, 0, canvas.width, canvas.height); PREV.fill(0); repaint = false; }
+        const X = (c) => Math.floor(px[c] / PHASE);
+        const now = (i) => (cls[i] && ch[i] >= CH0 && ch[i] < CH0 + CHN ? cls[i] << 8 | ch[i] : 0);
+        for (let r = 0; r < rows; r++) {
+            const base = r * cols;
+            for (let a = 0; a < cols; a++) {
+                if (now(base + a) === PREV[base + a]) continue;
+                let b = a;
+                while (b + 1 < cols && now(base + b + 1) !== PREV[base + b + 1]) b++;
+                // a〜b 列が変わった。となりのマスとは 1 画素だけ重なるので、消したあと、となりの字のその 1 画素も押し直す
+                const x0 = X(a), x1 = X(b + 1) + 1;
+                g.fillRect(x0, py[r], x1 - x0, py[r + 1] - py[r]);
+                if (a > 0) stamp(PREV[base + a - 1], a - 1, r, x0 - X(a - 1), 1);
+                for (let c = a; c <= b; c++) {
+                    const code = PREV[base + c] = now(base + c);
+                    stamp(code, c, r, 0, X(c + 1) - X(c) + 1);
+                }
+                if (b + 1 < cols) stamp(PREV[base + b + 1], b + 1, r, 0, 1);
+                a = b;
+            }
+        }
+        g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+    }
+
     // ===== 文字のマス目 =====
     const S = {};
     // 寝ている犬の画面での幅: 座っている犬と同じく、画面の高さで決める(幅を狭めても小さくならない)。
@@ -160,8 +217,9 @@
         const viewH = Math.min(S.H * .9, S.W * (580 / 3) / 175);
         return viewH * .86;
     }
+    const ratio = () => Math.min(devicePixelRatio || 1, 2);
     function resize() {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = S.dpr = ratio();
         // canvas の実際の大きさ(CSS で高さを 100lvh に固定)。アドレスバーの出入りでは変わらない
         S.W = canvas.clientWidth || innerWidth; S.H = canvas.clientHeight || innerHeight;
         canvas.width = S.W * dpr; canvas.height = S.H * dpr;
@@ -195,12 +253,53 @@
             S.ox = hx - HEAD.x / S.k; S.oy = hy - HEAD.y / S.k;
         }
         S.ch = new Uint16Array(S.cols * S.rows); S.cls = new Uint8Array(S.cols * S.rows);
-        S.line = new Uint16Array(S.cols);
         S.bot = new Int16Array(S.cols);
         buildGlyphs(fs);
+        S.fs = fs;
+        buildAtlas();
+        buildCells();
         initFur();
         buildScene();
         buildMask();
+    }
+
+    // ===== 犬のまわりのマスの下ごしらえ =====
+    // マスの位置だけで決まる値(頭・耳・鼻・胸の動きがどれだけ効くか)は、大きさが変わったときに 1 度だけ計算しておく。
+    // draw() はこれを読むだけにする(毎コマ計算すると、描画の時間のほとんどがここで消える)
+    const CELL = 9;                               // 1 マスぶんの数: x, y, wHead, face, 耳0, 耳1, 鼻, wBody, マスの番号
+    let CELLS = new Float64Array(0);
+    let NEAR = new Uint8Array(0);                 // データの点ごとに、1 マスの広さの中に犬がいれば 1
+    function buildCells() {
+        CELLS = new Float64Array(0);
+        if (DOG.mode === "none") return;
+        const { cols, rows, cw, chh, k } = S;
+        const c0 = Math.max(0, Math.floor(S.ox / cw) - 4), c1 = Math.min(cols - 1, Math.ceil((S.ox + W / k) / cw) + 4);
+        const r0 = Math.max(0, Math.floor(S.oy / chh) - 3), r1 = Math.min(rows - 1, Math.ceil((S.oy + H / k) / chh) + 2);
+        if (c1 < c0 || r1 < r0) return;
+        CELLS = new Float64Array((c1 - c0 + 1) * (r1 - r0 + 1) * CELL);
+        let n = 0;
+        for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+            const x = ((c + .5) * cw - S.ox) * k, y = ((r + .5) * chh - S.oy) * k;
+            // 頭(と耳)はひとかたまりで動く。首のあたりでなめらかに胴へつながる
+            const dh = Math.hypot((x - HEAD.x) / 72, (y - HEAD.y) / 60);
+            const e0 = gauss(x, y, EARS[0], 17), e1 = gauss(x, y, EARS[1], 17);
+            const wHead = Math.max(1 - sstep(.85, 1.2, dh), e0, e1);
+            CELLS.set([x, y, wHead, gauss(x, y, NOSE, 26), e0, e1, gauss(x, y, NOSE, 6),
+                SLEEP ? 1 - wHead : (1 - wHead) * sstep(NECK.y - 10, NECK.y + 30, y), c + r * cols], n);
+            n += CELL;
+        }
+        // 犬の形(A)を、マスの半分の広さだけ太らせる。30 は look() が「犬ではない」とみなす濃さ(.12)
+        const rx = Math.ceil(cw * k / 2) + 1, ry = Math.ceil(chh * k / 2) + 1, wide = new Uint8Array(W * H);
+        NEAR = new Uint8Array(W * H);
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (A[j * W + i] > 30)
+            wide.fill(1, j * W + Math.max(0, i - rx), j * W + Math.min(W - 1, i + rx) + 1);
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (wide[j * W + i])
+            for (let q = Math.max(0, j - ry); q <= Math.min(H - 1, j + ry); q++) NEAR[q * W + i] = 1;
+    }
+    // データの (x, y) を真ん中にしたマスに、犬がかかりそうか。口のまわりは顎や舌が動くので、いつも調べる
+    function nearDog(x, y) {
+        if (Math.abs(x - MOUTH.x) < 24 && y > MOUTH.y - 20 && y < MOUTH.y + 56) return true;
+        return NEAR[Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))] === 1;
     }
 
     // ===== 川べり(犬のうしろ) =====
@@ -267,12 +366,20 @@
     }
 
     // ===== 文字のある行は、絵を空ける =====
-    let MASK = null;
+    // 文字の位置が変わったら moved() を呼ぶ。測り直すのは次に描くときに 1 度だけ
+    const SITE = document.querySelector(".site"), UNDER = SITE.hasAttribute("data-scene-under");
+    let MASK = null, maskOld = false, drawSoon = 0;
+    function moved() {
+        maskOld = true;
+        if (REDUCE && !drawSoon) drawSoon = requestAnimationFrame(() => { drawSoon = 0; draw(); });
+    }
     function buildMask() {
         if (!S.cols) return;
+        maskOld = false;
         MASK = new Uint8Array(S.cols * S.rows);
+        if (UNDER) return;                                                   // 列ごと景色を通すページ(/chords)では、測らなくてよい
         const rg = document.createRange();
-        const tw = document.createTreeWalker(document.querySelector(".site"), NodeFilter.SHOW_TEXT);
+        const tw = document.createTreeWalker(SITE, NodeFilter.SHOW_TEXT);
         for (let n = tw.nextNode(); n; n = tw.nextNode()) {
             if (!n.nodeValue.trim()) continue;
             // data-scene-under の中の文字は空けない(/chords。列を薄い幕で塗り、景色を文字のうしろにうっすら通す)
@@ -689,6 +796,7 @@
     // 頭から立ちのぼる音符。マス目に入れず、上から重ねて描く(なめらかに動かし、薄れさせるため)
     function drawNotes() {
         if (!music || !FISHER || !S.cw) return;
+        repaint = true;                                                      // マス目の外に描くので、次のコマは全部描き直して消す
         const e = musicT(), { cw, chh, cols } = S, on = music.h.onsets;
         let prev = -9;
         for (let k = 0; k < on.length; k++) {
@@ -745,11 +853,13 @@
         fdx = new Float32Array(fw * fh); fdy = new Float32Array(fw * fh);
         fvx = new Float32Array(fw * fh); fvy = new Float32Array(fw * fh);
     }
-    function furAt(x, y) {
+    function furAt(x, y, out) {
         const gx = Math.min(fw - 2, Math.max(0, x / FG)), gy = Math.min(fh - 2, Math.max(0, y / FG));
         const i = gx | 0, j = gy | 0, tx = gx - i, ty = gy - j, k = j * fw + i;
-        const L = (T) => { const p = T[k] + (T[k + 1] - T[k]) * tx, q = T[k + fw] + (T[k + fw + 1] - T[k + fw]) * tx; return p + (q - p) * ty; };
-        return [L(fdx), L(fdy)];
+        const m = k + fw;
+        const xp = fdx[k] + (fdx[k + 1] - fdx[k]) * tx, xq = fdx[m] + (fdx[m + 1] - fdx[m]) * tx;
+        const yp = fdy[k] + (fdy[k + 1] - fdy[k]) * tx, yq = fdy[m] + (fdy[m + 1] - fdy[m]) * tx;
+        out.x = xp + (xq - xp) * ty; out.y = yp + (yq - yp) * ty;
     }
     function stroke(x, y, vx, vy) {
         const R = 12;
@@ -981,7 +1091,8 @@
 
     // ===== 1コマ描く =====
     function draw() {
-        const { cols, rows, cw, chh, ch, cls, k } = S;
+        const { cols, rows, cw, ch, cls, k } = S;
+        if (maskOld) buildMask();
         drawScene();
         S.bot.fill(-1);
         // 黒目に映る光: 目ごとに、左上に強い光、右下に弱い光を1文字ずつ。見ている方へ少し寄る。
@@ -998,43 +1109,37 @@
         const sniff = sniffT >= 0 && sn < sniffLen ? Math.sin(sn * Math.PI * 2 * 8) * (1 - sn / sniffLen) : 0;
         const cr = Math.cos(head.R), sr = Math.sin(head.R);
         const tx = head.Y * 6, ty = head.Pi * 4 - breath * .6;
-        // 犬のまわりのマスだけ調べる
-        const c0 = Math.max(0, Math.floor(S.ox / cw) - 4), c1 = Math.min(cols - 1, Math.ceil((S.ox + W / k) / cw) + 4);
-        const r0 = Math.max(0, Math.floor(S.oy / chh) - 3), r1 = DOG.mode === "none" ? -1 : Math.min(rows - 1, Math.ceil((S.oy + H / k) / chh) + 2);
-        for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-            const x = ((c + .5) * cw - S.ox) * k, y = ((r + .5) * chh - S.oy) * k;
-            // 頭(と耳)はひとかたまりで動く。首のあたりでなめらかに胴へつながる
-            const dh = Math.hypot((x - HEAD.x) / 72, (y - HEAD.y) / 60);
-            const wEar = Math.max(gauss(x, y, EARS[0], 17), gauss(x, y, EARS[1], 17));
-            const wHead = Math.max(1 - sstep(.85, 1.2, dh), wEar);
+        // 犬のまわりのマスだけ調べる(マスごとの決まった値は buildCells で用意してある)
+        const up0 = body.perk * 2.6 + Math.max(0, -head.R * EAR_IN[0]) * 9, up1 = body.perk * 2.6 + Math.max(0, -head.R * EAR_IN[1]) * 9;
+        const ex0 = ears[0].x + EAR_IN[0] * body.perk * 1.2, ex1 = ears[1].x + EAR_IN[1] * body.perk * 1.2;
+        const ey0 = ears[0].y - up0, ey1 = ears[1].y - up1;
+        for (let n = 0; n < CELLS.length; n += CELL) {
+            const x = CELLS[n], y = CELLS[n + 1], wHead = CELLS[n + 2], wBody = CELLS[n + 7], i = CELLS[n + 8];
             let dx = 0, dy = 0;
             if (wHead > .001) {
                 const px = x - NECK.x, py = y - NECK.y;
                 const qx = NECK.x + px * cr - py * sr + tx, qy = NECK.y + px * sr + py * cr + ty;
                 // 顔の真ん中は輪郭より少し多く動かす(首を振ると立体に見える)
-                const face = gauss(x, y, NOSE, 26);
+                const face = CELLS[n + 3], w0 = CELLS[n + 4], w1 = CELLS[n + 5];
                 dx += (qx - x + head.Y * 3 * face) * wHead;
                 dy += (qy - y + head.Pi * 2 * face) * wHead;
-                for (let e = 0; e < 2; e++) {
-                    const we = gauss(x, y, EARS[e], 17), inward = EARS[e].x < HEAD.x ? 1 : -1;
-                    // 気になる音で耳の付け根が上がる。かしげたとき上になる側の耳も少し上がる
-                    const up = body.perk * 2.6 + Math.max(0, -head.R * inward) * 9;
-                    dx += (ears[e].x + inward * body.perk * 1.2) * we; dy += (ears[e].y - up) * we;
-                }
-                dy += sniff * 1.1 * gauss(x, y, NOSE, 6);
+                // 気になる音で耳の付け根が上がる。かしげたとき上になる側の耳も少し上がる
+                dx += ex0 * w0; dy += ey0 * w0;
+                dx += ex1 * w1; dy += ey1 * w1;
+                dy += sniff * 1.1 * CELLS[n + 6];
             }
             // 息をすると胸がふくらむ
-            const wBody = SLEEP ? 1 - wHead : (1 - wHead) * sstep(NECK.y - 10, NECK.y + 30, y);
             if (wBody > .001) {
                 if (SLEEP) { dx += (x - CHEST.x) * .008 * breath * wBody; dy += (y - CHEST.y) * .028 * breath * wBody; }
                 else { dx += (x - CHEST.x) * .014 * breath * wBody; dy += (y - CHEST.y) * .01 * breath * wBody; }
             }
-            const fur = furAt(x, y);
-            dx += fur[0]; dy += fur[1];
+            furAt(x, y, fur);
+            dx += fur.x; dy += fur.y;
+            if (!nearDog(x - dx, y - dy)) continue;
             // 犬のいるマスは、うしろの景色を消す(黒い毛や黒目のところも)
             sample(x - dx, y - dy, smp2);
-            if (smp2.a > .3) { const i = c + r * cols; ch[i] = 32; cls[i] = 0; if (r > S.bot[c]) S.bot[c] = r; }
-            for (const G of GLINT) { const d = (x - dx - G.x) ** 2 + (y - dy - G.y) ** 2; if (d < G.d) { G.d = d; G.i = c + r * cols; } }
+            if (smp2.a > .3) { ch[i] = 32; cls[i] = 0; if (SLEEP) { const c = i % cols, r = (i - c) / cols; if (r > S.bot[c]) S.bot[c] = r; } }
+            for (const G of GLINT) { const d = (x - dx - G.x) ** 2 + (y - dy - G.y) ** 2; if (d < G.d) { G.d = d; G.i = i; } }
             // マスの中の 2×4 か所の明るさを調べて、その形にいちばん近い字を選ぶ
             let any = false, sum = 0;
             GL.tongue = 0;
@@ -1043,13 +1148,13 @@
                 TGT[q] = v; sum += v; if (v > 0) any = true;
             }
             if (!any) continue;
-            const i = c + r * cols;
             if (GL.tongue >= 3) { ch[i] = GL.tongue >= 6 ? 85 : 61; cls[i] = TONGUE; continue; }      // U か =
             // 平らなところは明るさだけで字を選ぶ。明暗の差があるところだけ形の合う字にする
             const mean = sum / NSUB;
             let vr = 0;
             for (let q = 0; q < NSUB; q++) vr += (TGT[q] - mean) ** 2;
             if (vr / NSUB < .012) {
+                const c = i % cols, r = (i - c) / cols;
                 const q = Math.round(mean * (RAMP.length - 1) + BAYER[(r & 3) * 4 + (c & 3)] * .9);
                 const code = RAMP.charCodeAt(Math.max(0, Math.min(RAMP.length - 1, q)));
                 if (code !== 32) { ch[i] = code; cls[i] = 1 + Math.min(4, Math.max(0, Math.floor(mean * 5.6))); }
@@ -1059,7 +1164,7 @@
             for (let gi = 0; gi < GL.n; gi++) {
                 let d = 0;
                 const o = gi * NSUB;
-                for (let q = 0; q < NSUB; q++) { const e = TGT[q] - GL.cov[o + q]; d += e * e; }
+                for (let q = 0; q < NSUB && d < bestD; q++) { const e = TGT[q] - GL.cov[o + q]; d += e * e; }   // 負けが決まったら打ち切る
                 if (d < bestD) { bestD = d; best = gi; }
             }
             const code = GL.codes[best];
@@ -1075,19 +1180,7 @@
             for (let r = S.bot[c] + 1; r < rows; r++) { ch[c + r * cols] = 32; cls[c + r * cols] = 0; }
         drawZ();
         if (MASK) for (let i = 0; i < MASK.length; i++) if (MASK[i]) { ch[i] = 32; cls[i] = 0; }
-        g.fillStyle = BG;
-        g.fillRect(0, 0, S.W, S.H);
-        const line = S.line;
-        for (let r = 0; r < rows; r++) {
-            const base = r * cols;
-            for (let kk = 1; kk < COLORS.length; kk++) {
-                let has = false;
-                for (let c = 0; c < cols; c++) { if (cls[base + c] === kk) { line[c] = ch[base + c]; has = true; } else line[c] = 32; }
-                if (!has) continue;
-                g.fillStyle = COLORS[kk];
-                g.fillText(String.fromCharCode.apply(null, line), 0, r * chh);
-            }
-        }
+        paint();
         drawNotes();
     }
 
@@ -1132,19 +1225,29 @@
         update(dt);
         draw();
     }
-    const fontReady = document.fonts
-        ? Promise.race([document.fonts.load('16px "M PLUS 1 Code"', CHARS + RAMP), new Promise((r) => setTimeout(r, 3000))])
-        : Promise.resolve();
-    fontReady.catch(() => {}).then(() => {
+    const FONT = document.fonts ? document.fonts.load('16px "M PLUS 1 Code"', CHARS + RAMP) : Promise.resolve();
+    const fontReady = Promise.race([FONT, new Promise((r) => setTimeout(() => r("late"), 3000))]);
+    fontReady.catch(() => {}).then((how) => {
         resize();
         restore();
+        // フォントが 3 秒で届かなかったら、代わりの字で描き始めて、届いたところでマス目を作り直す
+        if (how === "late") FONT.then(() => { resize(); if (REDUCE) draw(); }).catch(() => {});
         // 大きさが本当に変わったとき(回転、ウィンドウの幅を変えたときなど)だけ作り直す
         addEventListener("resize", () => {
-            if (canvas.clientWidth === S.W && canvas.clientHeight === S.H) return;
+            if (canvas.clientWidth === S.W && canvas.clientHeight === S.H && ratio() === S.dpr) return;
             resize(); if (REDUCE) draw();
         });
-        addEventListener("scroll", () => { buildMask(); if (REDUCE) draw(); }, { passive: true });
-        document.querySelectorAll(".site details").forEach((d) => d.addEventListener("toggle", () => { buildMask(); if (REDUCE) draw(); }));
+        // 文字の位置が変わるとき: スクロール、MEMBERS の開閉や入力欄の大きさ、あとから出る文(/note の「届きました」)、日本語のフォントが届いたとき
+        if (!UNDER) {
+            addEventListener("scroll", moved, { passive: true });
+            if (window.ResizeObserver) new ResizeObserver(moved).observe(SITE);
+            new MutationObserver(moved).observe(SITE, { childList: true, characterData: true, subtree: true });
+            document.querySelectorAll(".site details").forEach((d) => d.addEventListener("toggle", moved));
+            if (document.fonts) document.fonts.addEventListener("loadingdone", moved);
+        }
+        // 裏にあるあいだに、ブラウザが canvas の中身を捨てることがある。戻ってきたら判子を作り直して、全部描き直す
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) { buildAtlas(); if (REDUCE) draw(); } });
+        canvas.addEventListener("contextrestored", () => { resize(); if (REDUCE) draw(); });
         // リンクにカーソルが乗ると、耳がぴくっと上がる
         document.querySelectorAll(".site a").forEach((a) => a.addEventListener("pointerenter", () => { body.perk = Math.max(body.perk, .8); }));
         if (QS.has("sim")) {
@@ -1153,7 +1256,7 @@
             const n = Math.round(+QS.get("sim") * 30);
             for (let i = 0; i < n; i++) { T += 1 / 30; update(1 / 30); }
             draw(); addEventListener("resize", () => draw());
-            let ms = 0; if (QS.has("bench")) { const t0 = performance.now(); for (let i = 0; i < 20; i++) draw(); ms = +((performance.now() - t0) / 20).toFixed(1); }
+            let ms = 0; if (QS.has("bench")) { const t0 = performance.now(); for (let i = 0; i < 100; i++) { T += 1 / 30; update(1 / 30); draw(); } ms = +((performance.now() - t0) / 100).toFixed(1); }
             document.title = JSON.stringify({ ms, T: +T.toFixed(2), act: act && act.name, z: ZZ.length });
         } else if (REDUCE) draw(); else requestAnimationFrame(frame);
     });
