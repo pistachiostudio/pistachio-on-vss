@@ -123,6 +123,7 @@ const GLOSSARY = {
 };
 const audio = $('audio');
 let song, beatSec, events = [], cycles = [];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';   // 動きを減らす設定なら、すっと移る
 const baseTitle = document.title;   // レイアウトが出す「Chords | Pistachio Studio」
 
 // ---- キーのダイアトニックコード ----
@@ -219,14 +220,14 @@ function drawBoard(curName, nextName) {
     html.push('<span class="n"></span>');
     for (let n = 1; n <= FRETS; n++) html.push(`<span class="n${[3, 5, 7, 9, 12, 15].includes(n) ? ' mk' : ''}">${n}</span>`);
     el.innerHTML = html.join('');
-    // 狭い画面では、押さえているあたりが見えるように横にずらす
+    // 狭い画面では、押さえているあたり(鳴らす前は、最初のコード)が見えるように横にずらす
     const wrap = $('boardwrap');
-    if (cur && wrap.scrollWidth > wrap.clientWidth) {
-        const pressed = cur.filter((f) => f > 0);
+    const pressed = (cur ?? nxt ?? []).filter((f) => f > 0);
+    if (pressed.length && wrap.scrollWidth > wrap.clientWidth) {
         const mid = (Math.min(...pressed) + Math.max(...pressed)) / 2;
         let x = 26;   // 開放の列
         for (let n = 1; n < mid; n++) x += fretW(n);
-        wrap.scrollTo({ left: x - wrap.clientWidth / 2, behavior: 'smooth' });
+        wrap.scrollTo({ left: x - wrap.clientWidth / 2, behavior: audio.paused ? 'auto' : calm });
     }
 }
 
@@ -278,11 +279,12 @@ function buildChart() {
     el.innerHTML = '';
     rowEls = cycles.map((c, ci) => {
         const loop = song.sections[c.sec].loop;
-        const row = document.createElement('div');
+        const row = document.createElement('button');
+        row.type = 'button';
         row.className = 'row';
         row.innerHTML = `<span class="t">${fmt(c.t)}</span>` +
             loop.map(([n, b]) => `<span class="c" style="flex:${b} 1 0">${wrapName(n)}</span>`).join('');
-        row.onclick = () => { audio.currentTime = Math.max(0, c.t) + 0.01; if (audio.paused) audio.play(); };
+        row.onclick = () => { audio.currentTime = Math.max(0, c.t) + 0.01; if (audio.paused) play(); };
         el.appendChild(row);
         return row;
     });
@@ -295,32 +297,59 @@ function load(id) {
     document.title = `${song.title} | ${baseTitle}`;
     $('about').innerHTML = song.about ?? '';
     $('teaser').textContent = song.teaser ?? '';
-    [...$('songs').children].forEach((b) => b.classList.toggle('on', b.dataset.id === song.id));
+    // 用語はキーボードでも選べるように
+    $('about').querySelectorAll('.term').forEach((t) => { t.tabIndex = 0; t.setAttribute('aria-describedby', 'tip'); });
+    [...$('songs').children].forEach((b) => {
+        const on = b.dataset.id === song.id;
+        b.classList.toggle('on', on);
+        if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
     history.replaceState(null, '', `?song=${song.id}`);
     audio.pause();
     events = []; cycles = []; rowEls = []; $('chart').innerHTML = '';
     lastEvent = -2; lastRow = -2; stripSec = -1;
-    // サーバーによっては途中からの読み込み(Range)に答えずシークできないので、一度ぜんぶ読んでから鳴らす
-    const want = song.id;
-    fetch(song.src).then((r) => r.blob()).then((b) => {
-        if (song.id !== want) return;
-        if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
-        audio.src = URL.createObjectURL(b);
-    });
+    if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
+    audio.src = song.src;
 }
+// ふだんは、鳴らすところだけを少しずつ読む(Range)。途中から読めないサーバーではシークできないので、
+// そのときだけ、ぜんぶ読んでから鳴らす
+async function loadWhole() {
+    const want = song;
+    if (audio.src.startsWith('blob:')) return;
+    try {
+        const r = await fetch(want.src);
+        if (!r.ok) return;
+        const url = URL.createObjectURL(await r.blob());
+        if (song !== want) { URL.revokeObjectURL(url); return; }
+        const playing = !audio.paused, t = audio.currentTime;
+        audio.src = url;
+        audio.addEventListener('loadedmetadata', () => { audio.currentTime = t; if (playing) play(); }, { once: true });
+    } catch (e) { /* つながらないときは、そのまま */ }
+}
+const play = () => audio.play().catch(() => {});   // 曲を切り替えた直後などの中断は、エラーにしない
+audio.addEventListener('error', loadWhole);
 SONGS.forEach((s) => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.textContent = s.title;
     b.dataset.id = s.id;
     b.onclick = () => load(s.id);
     $('songs').appendChild(b);
 });
-audio.addEventListener('loadedmetadata', () => { expand(audio.duration); buildChart(); lastEvent = -2; });
+audio.addEventListener('loadedmetadata', () => {
+    expand(audio.duration); buildChart(); lastEvent = -2; lastRow = -2;
+    const s = audio.seekable;
+    if (!s.length || s.end(s.length - 1) < audio.duration - 1) loadWhole();
+});
 
 // ---- いまどこか ----
-let lastEvent = -2, lastRow = -2;
+let lastEvent = -2, lastRow = -2, lastKey = '';
 function render() {
-    const t = audio.currentTime;
+    requestAnimationFrame(render);
+    // 止まっていて何も変わっていないコマは、何もしない
+    const t = audio.currentTime, key = `${t} ${audio.paused} ${audio.duration}`;
+    if (key === lastKey && lastEvent !== -2) return;
+    lastKey = key;
     // いまのコード(最初のコードより前は -1)
     let i = -1;
     for (let k = 0; k < events.length && events[k].t <= t; k++) i = k;
@@ -348,30 +377,43 @@ function render() {
     if (row !== lastRow && rowEls.length) {
         rowEls.forEach((r, k) => r.classList.toggle('on', k === row));
         const r = rowEls[row];
-        if (r) $('chart').scrollTo({ top: r.offsetTop - $('chart').offsetTop - 80, behavior: 'smooth' });
+        if (r) $('chart').scrollTo({ top: r.offsetTop - $('chart').offsetTop - 80, behavior: calm });
         lastRow = row;
     }
     if (audio.duration) {
         $('time').textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
         if (!seeking) $('seek').value = (audio.currentTime / audio.duration) * 1000;
+        $('seek').setAttribute('aria-valuetext', fmt(audio.currentTime));
     }
-    requestAnimationFrame(render);
 }
 
 // ---- 操作 ----
 let seeking = false;
-const toggle = () => (audio.paused ? audio.play() : audio.pause());
+const toggle = () => (audio.paused ? play() : audio.pause());
 $('play').onclick = toggle;
 audio.onplay = () => ($('play').textContent = '[ pause ]');
 audio.onpause = () => ($('play').textContent = '[ play ]');
 $('seek').oninput = () => { seeking = true; if (audio.duration) audio.currentTime = ($('seek').value / 1000) * audio.duration; };
 $('seek').onchange = () => (seeking = false);
-document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); toggle(); } });
+// Space で再生と一時停止。Tab で選んだボタンやリンクの上では、横取りせずにそれを押す(マウスで押したあとの Space は再生のまま)
+let byTab = false;
+document.addEventListener('pointerdown', () => { byTab = false; });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') byTab = true;
+    if (e.key === 'Escape') hideTip();
+    if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (byTab && e.target.closest('button, summary, a')) return;
+    e.preventDefault();
+    if (!e.repeat) toggle();
+});
+// マウスで押したボタンは、Space を離したときにも押したことになるブラウザがあるので止める
+document.addEventListener('keyup', (e) => { if (e.code === 'Space' && !(byTab && e.target.closest('button, summary, a'))) e.preventDefault(); });
 
 // 音量。次に開いたときも同じ音量にする
 const vol = $('vol');
-vol.value = localStorage.getItem('chords-vol') ?? 80;
-const setVol = () => { audio.volume = vol.value / 100; localStorage.setItem('chords-vol', vol.value); };
+// 保存を禁じているブラウザでは、覚えないだけで動く
+try { vol.value = localStorage.getItem('chords-vol') ?? 80; } catch (e) { /* 80 のまま */ }
+const setVol = () => { audio.volume = vol.value / 100; try { localStorage.setItem('chords-vol', vol.value); } catch (e) { /* 覚えない */ } };
 vol.oninput = setVol;
 setVol();
 
@@ -393,6 +435,8 @@ function showTip(el) {
 function hideTip() { tipFor?.classList.remove('on'); tipFor = null; tip.style.display = 'none'; }
 $('about').addEventListener('mouseover', (e) => { const t = e.target.closest('.term'); if (t) showTip(t); });
 $('about').addEventListener('mouseout', (e) => { if (e.target.closest('.term')) hideTip(); });
+$('about').addEventListener('focusin', (e) => { const t = e.target.closest('.term'); if (t) showTip(t); });
+$('about').addEventListener('focusout', (e) => { if (e.target.closest('.term')) hideTip(); });
 document.addEventListener('click', (e) => {
     const t = e.target.closest('.term');
     if (t) showTip(t); else hideTip();   // スマホのタップは mouseover のあとに click も来るので、押した用語は出したままにする

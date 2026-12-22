@@ -16,6 +16,11 @@ ______ _     _             _     _
 <html lang="ja">
 
 <head>
+    <!-- 文字コードは先頭の 1024 バイトまでに書く決まり。color-scheme で、スクロールバーや入力欄、読み込み中の地も暗くする -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-5W20EVMG6T"></script>
     <script>
@@ -25,8 +30,6 @@ ______ _     _             _     _
         gtag('config', 'G-5W20EVMG6T');
     </script>
 
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- TITLE & META DESCRIPTION (トップページ用。下のページは default.html) -->
     <title>{{site_title}}</title>
     <!-- description は index.md の frontmatter。なければ vss.toml の site_description -->

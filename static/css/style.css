@@ -20,7 +20,8 @@ ______ _     _             _     _
  */
 :root {
     --bg: #202020;
-    --fur-dim: #5e5c58;      /* 毛の暗いところ。見出しや補足の文字 */
+    --fur-dim: #5e5c58;      /* 毛の暗いところ。リンクの下線 */
+    --note: #8f8c85;         /* 見出しや補足の文字。--bg の上で読めるコントラスト(4.5:1 以上)を保つ */
     --fur: #a29f98;          /* 毛。本文の文字 */
     --white: #f2f0ea;        /* 胸と口元の白い毛、目の光。リンクと強調 */
     --tongue: #c97d7f;       /* 舌 */
@@ -33,7 +34,7 @@ ______ _     _             _     _
     --lantern: #c86a52;      /* 屋形船の提灯 */
     --float: #9be35a;        /* 釣り人の電気ウキ(蛍光グリーン) */
 }
-html { background: var(--bg); }
+html { background: var(--bg); scroll-padding-top: 130px; }   /* キーボードで移ったリンクが、上に固定したヘッダーに隠れないように */
 body { margin: 0; min-height: 100%; }
 /* 高さはアドレスバーが引っ込んだときの画面(100lvh)で固定する。スマホでスクロールしてバーが出入りしても
    絵の大きさが変わらず、犬が跳ねない(バーが出ているあいだは、いちばん下が少し隠れるだけ) */
@@ -53,10 +54,16 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
 .site header { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 44px 0 14px; }
 .site h1 { margin: 0 0 2px; font-size: 20px; font-weight: 400; color: var(--white); letter-spacing: .08em; }
 .site h1 a { color: inherit; text-decoration: none; }
-.site .tag { margin: 0; color: var(--fur-dim); }
-.site h2, .md h3 { margin: 44px 0 6px; font-size: 11px; font-weight: 400; color: var(--fur-dim); letter-spacing: .16em; }
+.site .tag { margin: 0; color: var(--note); }
+.site h2, .md h3 { margin: 44px 0 6px; font-size: 11px; font-weight: 400; color: var(--note); letter-spacing: .16em; }
 .site a { color: var(--white); text-decoration: underline; text-decoration-color: var(--fur-dim); text-underline-offset: 3px; }
-.site a:hover, .site a:focus-visible { text-decoration-color: var(--white); outline: none; }
+.site a:hover, .site a:focus-visible { text-decoration-color: var(--white); }
+/* キーボードで選んでいるところ(マウスで押したときは出ない) */
+:focus-visible { outline: 1px dashed var(--white); outline-offset: 4px; }
+/* 日本語は文節の切れ目で折り返す(対応しているブラウザだけ) */
+.site p { word-break: auto-phrase; }
+/* 画面には出さず、読み上げにだけ伝える見出し */
+.site .vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .site p, .site ul { margin: 0; }
 
 /* ひとこと */
@@ -68,8 +75,8 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
 .gigs > p { color: var(--white); }
 .gigs ul { list-style: none; padding: 0; margin: 0; }
 .gigs li > p { margin: 0; }
-.shows .tba { color: var(--fur-dim); }    /* TBA と、予定がないときの "Nothing on the calendar yet!" */
-.shows .done, .shows .done a { color: var(--fur-dim); }    /* 日付が過ぎた回(js/shows.js が付ける) */
+.shows .tba { color: var(--note); }    /* TBA と、予定がないときの "Nothing on the calendar yet!" */
+.shows .done, .shows .done a { color: var(--note); }    /* 日付が過ぎた回(js/shows.js が付ける) */
 .shows > p { margin-top: 6px; }
 
 /* MEMBERS(partials/members.md): 2列。リンクが複数ある人は、押すとその下に開く(layouts/index.html のスクリプトで組み立てる) */
@@ -77,10 +84,16 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
 .members summary { list-style: none; cursor: pointer; color: var(--white); text-decoration: underline dotted; text-decoration-color: var(--fur-dim); text-underline-offset: 3px; }
 .members summary::-webkit-details-marker { display: none; }
 .members details[open] summary { text-decoration-color: var(--white); }
-.sub, .sub a { color: var(--fur-dim); font-size: 11px; }
+.sub, .sub a { color: var(--note); font-size: 11px; }
 .sub a { text-decoration-color: var(--scene); }
 .sub a:hover, .sub a:focus-visible { color: var(--white); }
 .members .sub { display: block; line-height: 1.7; padding-bottom: 4px; }
+
+/* 指で押す画面では、小さな字のリンクの間をあけて押しまちがえにくくする */
+@media (pointer: coarse) {
+    .members .sub { line-height: 2.2; }
+    .site .foot { line-height: 2.2; }
+}
 
 /* FIND US(partials/find_us.md) */
 .find-us > ul, .play > ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
@@ -91,14 +104,14 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
 .back { margin: 28px 0 0 !important; }
 .site h2.page { color: var(--white); text-transform: uppercase; }
 .md h4 { margin: 22px 0 2px; font-size: 13px; font-weight: 400; color: var(--white); }
-.md h5 { margin: 16px 0 2px; font-size: 11px; font-weight: 400; color: var(--fur-dim); letter-spacing: .12em; }
+.md h5 { margin: 16px 0 2px; font-size: 11px; font-weight: 400; color: var(--note); letter-spacing: .12em; }
 .md ul { list-style: none; padding: 0; }
 .md p + p { margin-top: 10px; }
 /* past.md: 年の見出しのあと、日付(p)と出演(ul)を2列に。日付のない行は1行ぶち抜き */
 .past { display: grid; grid-template-columns: max-content 1fr; column-gap: 18px; }
 .past h3 { grid-column: 1 / -1; }
 .past > p { color: var(--white); }
-.past > p:not(:has(+ ul)) { grid-column: 1 / -1; color: var(--fur-dim); }
+.past > p:not(:has(+ ul)) { grid-column: 1 / -1; color: var(--note); }
 .past li > p { margin: 0; }
 /* contact.md: メールアドレス(ただの文字)の横の copy ボタンと、押したあとに出る copied! */
 .mail .addr { color: var(--white); }
@@ -106,7 +119,7 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
     margin-left: 10px; padding: 0 8px; border: 1px solid var(--scene); border-radius: 2px; background: none; cursor: pointer;
     font: inherit; font-size: 11px; line-height: 1.7; color: var(--fur);
 }
-.copy:hover, .copy:focus-visible { color: var(--white); border-color: var(--fur); outline: none; }
+.copy:hover, .copy:focus-visible { color: var(--white); border-color: var(--fur); }
 .copied { margin-left: 8px; font-size: 11px; color: var(--fur); visibility: hidden; opacity: 0; transition: opacity .2s; }
 .copied.on { visibility: visible; opacity: 1; }
 
@@ -117,7 +130,7 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 1
     font: inherit; line-height: 1.8; color: var(--white); caret-color: var(--float); outline: none;
 }
 .note textarea:focus { border-bottom-color: var(--fur); }
-.note textarea::placeholder { color: var(--fur-dim); }
+.note textarea::placeholder { color: var(--note); }
 .note .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .note .send .copy { margin-left: 0; }
 .note button:disabled { opacity: .5; cursor: default; }
@@ -143,7 +156,7 @@ html.fisher-hover, html.fisher-hover body { cursor: pointer; }
 /* スマホは 16px 未満だと、入力するときに画面が拡大されてしまう */
 @media (pointer: coarse) { .secret input { font-size: 16px; } }
 
-.foot { margin-top: 72px; font-size: 9.5px; line-height: 1.8; letter-spacing: .03em; color: var(--fur-dim); }
+.foot { margin-top: 72px; font-size: 11px; line-height: 1.8; letter-spacing: .03em; color: var(--note); }
 .foot a { color: var(--fur); text-decoration-color: var(--scene); }
 
 @media (max-width: 819px) {
