@@ -441,6 +441,101 @@
         }
     }
 
+    // ===== ライブ当日の花火 =====
+    // 当日だけ、向こう岸から上がって高架の上の空で開き、川に映る。犬のうしろ、文字のないところに見える。
+    // 1〜3 発つづけて上げて、しばらく休む。?hanabi を付けると、当日でなくてもすぐ上がる(確かめる用)
+    // 形は 3 つ: kiku(菊。二重の輪で広がる)/ wa(輪だけ)/ yanagi(柳。金色の尾を引いて垂れる)
+    const HANABI = QS.has("hanabi") || SHOWS.today.length > 0;
+    let shells = [], shellAt = QS.has("hanabi") ? .6 : 4 + Math.random() * 3, volley = 0, lastX = 0;
+    let glows = [];                                                           // 川に映す光(このコマのぶん)
+    // 開くところ(画面の幅に対する割合)。広い画面では、文字と犬のあいだか、犬の右の空
+    function skyX() {
+        if (S.W < 820) return .16 + Math.random() * .68;
+        const dw = W / S.k, zones = [[440, S.ox + dw * .16], [S.ox + dw * .9, S.W * .95]].filter((z) => z[1] - z[0] > 20);
+        if (!zones.length) return .9;
+        const z = zones[zones.length > 1 && Math.random() < .5 ? 1 : 0];
+        return (z[0] + Math.random() * (z[1] - z[0])) / S.W;
+    }
+    function newShell() {
+        const sky = SCN.deck * S.chh, r = Math.random();
+        const kind = r < .5 ? "kiku" : r < .75 ? "wa" : "yanagi";
+        let x = skyX();
+        for (let i = 0; i < 4 && Math.abs(x - lastX) < .1; i++) x = skyX();   // 続けて同じところに上げない
+        lastX = x;
+        const R = Math.min(sky * .4, S.W * (S.W < 820 ? .3 : .115)) * (.7 + Math.random() * .3);
+        const [c1, c2] = [[LAMP, 5], [LANTERN, LAMP], [5, LANTERN]][(Math.random() * 3) | 0];
+        const sparks = [];
+        const ring = (n, sp, cl) => {
+            const a0 = Math.random() * 6.3;
+            for (let i = 0; i < n; i++) sparks.push({ a: a0 + (i / n) * Math.PI * 2 + (Math.random() - .5) * .08, sp: sp * (.94 + Math.random() * .1), cl, p: Math.random() });
+        };
+        if (kind === "kiku") { ring(30, 1, c1); ring(20, .66, c1); ring(11, .32, c2); }
+        else if (kind === "wa") { ring(34, .9, c1); ring(7, .2, c2); }
+        else { ring(24, .95, LAMP); ring(14, .55, LAMP); }
+        return { t0: T, x, y: Math.max(R * 1.02, sky * (.3 + Math.random() * .2)), R, kind, sparks, rise: 1.1 + Math.random() * .4, life: kind === "yanagi" ? 3.6 : 2.5, open: false };
+    }
+    function stepShells() {
+        if (!HANABI || !SCN.ch) return;
+        if (T > shellAt) {
+            shells.push(newShell());
+            if (volley <= 0) volley = 1 + ((Math.random() * 3) | 0);          // この回に上げる数
+            shellAt = --volley > 0 ? T + .5 + Math.random() * .9 : T + 9 + Math.random() * 9;
+        }
+        for (const s of shells) if (!s.open && T - s.t0 > s.rise) { s.open = true; body.perk = Math.max(body.perk, .7); }   // 開いた音に、犬の耳がぴくっとする
+        shells = shells.filter((s) => T - s.t0 < s.rise + s.life);
+    }
+    function drawShells() {
+        glows = [];
+        if (!shells.length) return;
+        const { cols, cw, chh, ch, cls } = S, { deck } = SCN;
+        const dot = (x, y, code, cl, glow) => {
+            const c = Math.floor(x / cw), r = Math.floor(y / chh);
+            if (c < 0 || c >= cols || r < 0 || r >= deck) return;
+            ch[c + r * cols] = code; cls[c + r * cols] = cl;
+            if (glow) glows.push({ c, r, cl });
+        };
+        for (const s of shells) {
+            const X = s.x * S.W, e = T - s.t0, u = e - s.rise;
+            if (u < 0) {
+                // 上がっていく: だんだん遅くなる。先が明るく、短い尾
+                const from = deck * chh;
+                for (let j = 3; j >= 0; j--) {
+                    const q = Math.max(0, e - j * .05) / s.rise, y = from + (s.y - from) * (1 - (1 - q) * (1 - q));
+                    dot(X + Math.sin(q * 9) * cw * .8, y, j ? (j > 1 ? 46 : 58) : 39, j ? SC : LAMP, j === 0);
+                }
+                continue;
+            }
+            const will = s.kind === "yanagi", tail = will ? 7 : 4, gap = will ? .09 : .05;
+            const spot = (k, t) => {
+                const d = s.R * k.sp * (1 - Math.exp(-3.4 * t));
+                return [X + Math.cos(k.a) * d, s.y + Math.sin(k.a) * d * (will ? .8 : 1) + s.R * (will ? .13 : .05) * t * t];
+            };
+            if (u < .12) dot(X, s.y, 64, 5, true);                            // 開いた瞬間の光
+            for (const k of s.sparks) {
+                const f = u / s.life + (k.p - .5) * .22;                      // 0 → 1 で燃えつきる。粒ごとに少しずれる
+                if (f > 1) continue;
+                for (let j = tail; j >= 0; j--) {
+                    const t = u - j * gap;
+                    if (t < 0 || (j && f > (will ? .8 : .45))) continue;      // 尾は先に消える
+                    const [x, y] = spot(k, t);
+                    if (j) { dot(x, y, j > tail / 2 ? 46 : 58, f < .3 && j < 3 ? k.cl : j > tail / 2 ? SC_DIM : SC, false); continue; }
+                    if (f > .6 && hash((T * 12) | 0, (k.p * 9999) | 0) < .4) continue;   // 消えぎわにちらちらする
+                    dot(x, y, f < .5 ? 42 : f < .75 ? 43 : 46, f < .12 ? 5 : f < .75 ? k.cl : 2, f < .8);
+                }
+            }
+        }
+    }
+    // 川に、上下さかさまに映る。さざなみで切れ切れになり、手前ほど揺れる
+    function drawGlows() {
+        const { cols, ch, cls } = S, { hz, bank, deck } = SCN, span = bank - hz;
+        for (const q of glows) {
+            const p = (deck - q.r) / deck, r = hz + 1 + Math.round(p * (span - 3));
+            if (r >= bank || vnoise(r * .9 - T * 1.6, q.c * .4) > .62) continue;
+            const c = q.c + Math.round(Math.sin(r * .8 + T * 2.2) * (.4 + p * 1.6));
+            for (let o = 0; o < 2; o++) if (c + o >= 0 && c + o < cols) { const i = c + o + r * cols; ch[i] = 45; cls[i] = q.cl === 5 ? 3 : q.cl; }
+        }
+    }
+
     // 毎コマ: 窓の明かり、草のそよぎ、電車、川のさざなみと映り込み
     function drawScene() {
         const { cols, ch, cls } = S;
@@ -456,6 +551,7 @@
             else { ch[i] = 46; cls[i] = SC_DIM; }
         }
         drawShoot();
+        drawShells();
         for (const w of SCN.windows) {
             if (Math.random() < .0006) w.on = !w.on;      // ときどき、どこかの部屋の電気がつく/消える
             if (!w.on) continue;
@@ -498,6 +594,7 @@
                 if (n > .63) { const i = c + r * cols; ch[i] = n > .72 ? 126 : 45; cls[i] = WATER; }
             }
         }
+        drawGlows();
         drawBoat(lights);
         // 明かりの映り込み: 真下に、切れ切れの横線が縦に伸びる。手前ほど揺れて薄れる
         for (const L of lights) {
@@ -978,6 +1075,7 @@
 
         stepTrain(dt);
         stepShoot();
+        stepShells();
         stepVisitors(dt);
         stepFish();
         stepMusic();
@@ -1205,7 +1303,7 @@
         if (!s || !(Date.now() - s.at < 10000) || QS.has("sim")) return;
         const gap = (Date.now() - s.at) / 1000;
         const abs = (o) => o && Object.assign({}, o, { x: (o.x + o.v * gap) * S.cols, v: o.v * S.cols });
-        T = s.T + gap; shootAt = s.shootAt;
+        T = s.T + gap; shootAt = s.shootAt; shellAt += T;
         train = abs(s.train); trainAt = s.trainAt; trainN = s.trainN;
         boat = abs(s.boat); boatAt = s.boatAt;
         bobber = s.bobber; castAt = s.castAt === null ? Infinity : s.castAt;
