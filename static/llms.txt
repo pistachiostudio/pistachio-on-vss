@@ -10,6 +10,7 @@
 
 - [Top](https://pistachiostudio.net/): ひとこと、次のライブ予定、メンバー、公式アカウント
 - [Past Shows](https://pistachiostudio.net/past): 2016 年からの出演とパーティの一覧
+- [ひとこと](https://pistachiostudio.net/hitokoto): これまでのひとことと、リリースや MV のお知らせ(2019 年から)
 - [CBS & Chicken Is Nice](https://pistachiostudio.net/cbscin): 2 つのバンドのメンバーとパート
 - [Chords](https://pistachiostudio.net/chords): 曲を流しながら、コード進行とギターの押さえ方を見るページ
 - [Social](https://pistachiostudio.net/social): Pistachio Studio とメンバーの Web サイト、X、Instagram などの一覧
