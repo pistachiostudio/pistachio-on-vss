@@ -2,3 +2,4 @@
 - [yes?](/chords?song=yes)
 - [Telepathy 2](/chords?song=telepathy2)
 - [丘](/chords?song=oka)
+- [Party oh! my mind](/chords?song=party-oh-my-mind)
