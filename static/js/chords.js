@@ -148,7 +148,8 @@ const SONGS = [
 <p>リクエストいただいた曲です。リクエストありがとうございます！</p>
 <p>永遠に 2 コードのループです。ライブでは Dm7 と CM7 でセブンスにしていますが、普通のDm、CMでももちろんOK。</p>
 <p>Carlton &amp; The Shoes の「Give Me Little More」から、Fishmans の「Running Man」や「Baby Blue」への流れをそのままお借りしました。</p>
-<p>ギターの<span class="term" data-term="裏打ち">裏打ち</span>はぜひ、ダウンでお願いします。レゲエの裏打ちはぜひダウンで。</p>`,
+<p>ギターの<span class="term" data-term="裏打ち">裏打ち</span>はぜひ、ダウンでお願いします。レゲエの裏打ちはぜひダウンで。</p>
+<p>1 弦を鳴らすか鳴らさないかは、好みかなと思います。小山はあんまり鳴らさないかも。</p>`,
         shapes: {
             'Dm7': 'x 5 7 5 6 x',
             'CM7': 'x 3 5 4 5 x',
