@@ -145,12 +145,10 @@ const SONGS = [
         teaser: 'II と I の 2 つだけ、裏拍で刻みつづけるループ',
         about: `
 <p class="prog">キー C<span> · </span>89 BPM<span> · </span>IIm7 | IIm7 | IM7 | IM7</p>
-<p>リクエストいただいた曲です。リクエストありがとうございます。</p>
-<p>永遠に 2 コードのループです。Dm7 と CM7 を 2 小節ずつ、4 小節でひと回りして、最後までこのくり返しです。</p>
+<p>リクエストいただいた曲です。リクエストありがとうございます！</p>
+<p>永遠に 2 コードのループです。ライブでは Dm7 と CM7 でセブンスにしていますが、普通のDm、CMでももちろんOK。</p>
 <p>Carlton &amp; The Shoes の「Give Me Little More」から、Fishmans の「Running Man」や「Baby Blue」への流れを、そのままお借りしました。</p>
-<p>IIm7 から V を通らずに、そのまま I の CM7 に下りて、また Dm7 に上がります。<span class="term" data-term="II V I">II V I</span> から V を抜いたような並びで、強く引き戻す <span class="term" data-term="ドミナント">ドミナント</span> がありません。</p>
-<p>ギターは <span class="term" data-term="裏打ち">裏打ち</span> です。拍の頭では弾かず、裏だけで短く鳴らします。押さえ方は、ライブで弾いている 5 弦ルートの形です。</p>
-<p>セブンスはなくても大丈夫です。音源の裏打ちは、ほぼ <span class="term" data-term="トライアド">トライアド</span> の Dm と C で、7 度はほとんど聞こえません。ただ、後ろで鳴っている音には 7 度や 9 度も入っているので、Dm7 と CM7 で弾いてもぶつかりません。</p>`,
+<p>ギターの<span class="term" data-term="裏打ち">裏打ち</span>はぜひ、ダウンでお願いします。レゲエの裏打ちはぜひダウンで。</p>`,
         shapes: {
             'Dm7': 'x 5 7 5 6 x',
             'CM7': 'x 3 5 4 5 x',
