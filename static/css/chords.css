@@ -12,7 +12,7 @@ button { font: inherit; color: var(--white); background: none; border: 0; paddin
 button:hover { color: var(--lamp); }
 
 /* 曲の切り替え */
-.songs { display: flex; gap: 1.6em; margin-bottom: 12px; }
+.songs { display: flex; flex-wrap: wrap; gap: .4em 1.6em; margin-bottom: 12px; }
 .songs button { color: var(--note); }
 .songs button.on { color: var(--white); }
 .songs button.on::before { content: "> "; color: var(--lamp); }
