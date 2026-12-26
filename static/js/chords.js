@@ -147,7 +147,7 @@ const SONGS = [
 <p class="prog">キー C<span> · </span>89 BPM<span> · </span>IIm7 | IIm7 | IM7 | IM7</p>
 <p>リクエストいただいた曲です。リクエストありがとうございます！</p>
 <p>永遠に 2 コードのループです。ライブでは Dm7 と CM7 でセブンスにしていますが、普通のDm、CMでももちろんOK。</p>
-<p>Carlton &amp; The Shoes の「Give Me Little More」から、Fishmans の「Running Man」や「Baby Blue」への流れを、そのままお借りしました。</p>
+<p>Carlton &amp; The Shoes の「Give Me Little More」から、Fishmans の「Running Man」や「Baby Blue」への流れをそのままお借りしました。</p>
 <p>ギターの<span class="term" data-term="裏打ち">裏打ち</span>はぜひ、ダウンでお願いします。レゲエの裏打ちはぜひダウンで。</p>`,
         shapes: {
             'Dm7': 'x 5 7 5 6 x',
